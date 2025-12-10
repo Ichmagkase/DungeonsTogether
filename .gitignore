@@ -30,3 +30,66 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# -------------------------------------------------------------------
+# 1. Monorepo Root & IDE Files
+# -------------------------------------------------------------------
+# IDE/Editor files (VS Code, IntelliJ, etc.)
+.idea/
+.vscode/
+*.swp
+*.bak
+*.swo
+
+# Global Environment Variables
+.env
+.env.local
+
+# Firebase
+.firebase/
+firebase-debug.log
+
+
+# -------------------------------------------------------------------
+# 2. Go Backend (api/)
+# -------------------------------------------------------------------
+api/bin/
+api/*.exe
+api/*.dll
+api/*.so
+api/*.dylib
+
+# Go build cache and module cache
+.cache/
+go.sum # Often committed, but sometimes ignored in monorepos to manage dependencies globally. Keep it committed if you manage Go dependencies inside api/.
+
+# -------------------------------------------------------------------
+# 3. React Frontend (client/web/)
+# -------------------------------------------------------------------
+# Dependency directory
+client/web/node_modules/
+
+# Vite build output
+# **CRITICAL**: The folder that Firebase Hosting deploys!
+client/web/dist/
+
+# Logs and lock files
+client/web/npm-debug.log*
+client/web/yarn-error.log
+client/web/package-lock.json
+client/web/yarn.lock
+
+# -------------------------------------------------------------------
+# 4. Terraform Infrastructure (terraform/)
+# -------------------------------------------------------------------
+# **CRITICAL**: The Terraform State file (DO NOT COMMIT!)
+# If you are using a remote backend (like GCS or S3, which you should be), 
+# the local file is just a cache, but it's still sensitive.
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/.terraform/
+
+# Crash logs and dependency lock file
+terraform/*.backup
+terraform/.terraform.lock.hcl
+terraform/crash.log
