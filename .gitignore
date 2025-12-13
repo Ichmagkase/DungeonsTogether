@@ -7,7 +7,7 @@
 *.dll
 *.so
 *.dylib
-notes
+notes.txt
 
 # Test binary, built with `go test -c`
 *.test
