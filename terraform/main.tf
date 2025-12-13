@@ -1,4 +1,5 @@
 terraform {
+  required_version = ">= 1.14.0"
   required_providers {
     google = {
       source  = "hashicorp/google"
@@ -32,3 +33,4 @@ resource "google_artifact_registry_repository" "dungeonstogether-repo" {
   description   = "Docker image repository for backend service conatiners"
   format        = "DOCKER"
 }
+

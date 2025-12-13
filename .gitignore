@@ -7,6 +7,7 @@
 *.dll
 *.so
 *.dylib
+notes
 
 # Test binary, built with `go test -c`
 *.test
@@ -17,20 +18,7 @@ coverage.*
 *.coverprofile
 profile.cov
 
-# Dependency directories (remove the comment below to include it)
-# vendor/
-
 # Go workspace file
-go.work
-go.work.sum
-
-# env file
-.env
-
-# Editor/IDE
-# .idea/
-# .vscode/
-
 # -------------------------------------------------------------------
 # 1. Monorepo Root & IDE Files
 # -------------------------------------------------------------------
@@ -62,6 +50,8 @@ api/*.dylib
 # Go build cache and module cache
 .cache/
 go.sum # Often committed, but sometimes ignored in monorepos to manage dependencies globally. Keep it committed if you manage Go dependencies inside api/.
+go.work
+go.work.sum
 
 # -------------------------------------------------------------------
 # 3. React Frontend (client/web/)

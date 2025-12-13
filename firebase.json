@@ -1,7 +1,6 @@
 {
   "hosting": {
-    "source": "client/web/dungeonstogether",
-    "public": "dist",
+    "public": "client/web/dungeonstogether/dist",
     "ignore": [
       "firebase.json",
       "**/.*",
@@ -13,5 +12,17 @@
         "destination": "/index.html"
       }
     ]
+  },
+  "emulators": {
+    "auth": {
+      "port": 9099
+    },
+    "hosting": {
+      "port": 5000
+    },
+    "ui": {
+      "enabled": true
+    },
+    "singleProjectMode": true
   }
 }
