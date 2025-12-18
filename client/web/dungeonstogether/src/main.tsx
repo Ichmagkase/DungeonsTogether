@@ -1,6 +1,6 @@
 import ReactDOM from 'react-dom/client'
-import './index.css'
-import App from './App.tsx'
+import '@/styles/index.css'
+import App from '@/App.tsx'
 import React from 'react'
 
 const root = document.getElementById("root")!;

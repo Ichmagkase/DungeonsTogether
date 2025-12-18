@@ -1,0 +1,17 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-dm-sans: "DM Sans", sans-serif;
+  
+  --theme-background1: #170E05;
+  --theme-background2: #272510;
+  --theme-background3: #231107;
+  --theme-contrast: #0E1629;
+  --theme-hl1: #16266D; 
+  --theme-hl2: #7168AB;
+  --theme-hl3: #C6DDDE;
+  --theme-hl4: #BD8DC8;
+  --theme-hl5: #D97F7F;
+  --theme-hl6: #15423B;
+}

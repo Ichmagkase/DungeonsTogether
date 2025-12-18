@@ -1,7 +1,7 @@
-import './App.css'
+import '@/styles/App.css'
 import { RouterProvider } from 'react-router-dom'
-import { router } from "./router"
-import { AuthProvider } from './contexts/authContext/AuthProvider'
+import { router } from "@/routes/router"
+import { AuthProvider } from '@/context/AuthProvider'
 
 /**
  * Returns the main application
