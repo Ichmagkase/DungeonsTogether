@@ -1,32 +1,30 @@
-import { doSendSignInLinkToEmail } from "@/features/auth/api/auth";
-import { Link, useNavigate } from "react-router-dom";
+import FormFactory from "@/components/shared/formfactory"
+import { SIGN_UP_FORM_CONFIG } from "@/forms/auth.configs"
+import { doSendSignInLinkToEmail } from "../api/auth";
+import { errorHandler } from "@/utils/errors";
 import { useState } from "react";
-import { errorHandler } from "@/utils/errors"
+import { useNavigate, Link } from "react-router-dom";
 
 const emailLink = 'https://localhost:5173/auth/finish-signup';
 
 export default function SignUp() {
-  const [emailLinkSent, setEmailLinkSent] = useState(false);
-  const [email, setEmail] = useState('');
-  const [isCreatingAccount, setIsCreatingAccount] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [emailLinkSent, setEmailLinkSent] = useState(false);
   const navigate = useNavigate();
 
-  const validateAndCreateAccount = async (e: React.FormEvent<HTMLFormElement>) => {
-    // This line is very important. VERY important. It will not redirect the user if it is not there.
-    e.preventDefault();
-    setIsCreatingAccount(true);
+  const onSubmit = async (data: any) => {
+    const email = data.email;
+
     try {
       doSendSignInLinkToEmail(email, emailLink);
       window.localStorage.setItem('emailForSignIn', email);
       setEmailLinkSent(true);
-
     } catch (e) {
-      const message = errorHandler(e)
+      console.error(e);
+      const message = errorHandler(e);
       setErrorMessage(message);
     }
   }
-
   // Sign in using Google for authentication then redirect to dashboard as logged in user 
   const onGoogleSignIn = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault()
@@ -41,33 +39,14 @@ export default function SignUp() {
 
   if (!emailLinkSent) {
     return (
-      <>
-        <form method="" onSubmit={validateAndCreateAccount}>
-          <label htmlFor="email">
-            Enter Email
-          </label>
-          <input
-            name="email"
-            type="email"
-            autoComplete='email'
-            required
-            value={email} onChange={(e) => { setEmail(e.target.value) }}
-            className="outline"
-          />
-          <br />
-
-          <button
-            type="submit"
-            disabled={isCreatingAccount}
-            className="outline"
-          >
-            Verify email
-          </button>
-        </form>
+      <div>
+        <FormFactory
+          config={SIGN_UP_FORM_CONFIG}
+          onSubmit={onSubmit}
+        />
         {errorMessage && (
           <span className='text-red-600 font-bold'>{errorMessage}</span>
         )}
-        <br />
         <button
           type="button"
           onClick={onGoogleSignIn}
@@ -75,7 +54,7 @@ export default function SignUp() {
         >
           Sign up with Google
         </button>
-      </>
+      </div>
     )
   } else {
     return (
@@ -87,4 +66,4 @@ export default function SignUp() {
       </>
     )
   }
-} 
+}

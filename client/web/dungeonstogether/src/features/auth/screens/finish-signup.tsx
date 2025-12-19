@@ -1,23 +1,21 @@
-import { useState, useEffect } from "react";
-import { updateProfile, updatePassword, type User } from "firebase/auth";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { errorHandler } from "@/utils/errors";
-import { doSignInWithEmailLink, checkIsSignInWithEmailLink } from "@/features/auth/api/auth";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/context/AuthProvider";
+import { checkIsSignInWithEmailLink, doSignInWithEmailLink } from "../api/auth";
+import { updatePassword, updateProfile, type User } from "firebase/auth";
+import { errorHandler } from "@/utils/errors";
+import FormFactory from "@/components/shared/formfactory";
+import { FINISH_SIGN_UP_FORM_CONFIG } from "@/forms/auth.configs";
 
 export default function FinishSignup() {
   const auth = useAuth();
-  const [displayname, setDisplayName] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
-  const [isCreatingAccount, setIsCreatingAccount] = useState(false);
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const email = window.localStorage.getItem('emailForSignIn');
+  const [error, setErrorMessage] = useState('');
   const [user, setUser] = useState<User | null>(null);
 
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-
-  const email = window.localStorage.getItem('emailForSignIn');
+  // TODO: Consider throwing an error instead and asking the user to go back to login
   if (!email) {
     navigate("/auth/signup");
     return;
@@ -27,36 +25,33 @@ export default function FinishSignup() {
     const verifyCode = async () => {
       const oobCode = searchParams.get('oobCode');
 
+      // TODO: Consider throwing an error isntead and prompting the user to return to login
       if (!oobCode) {
-        navigate('/auth/signup');
+        navigate("/auth/signup");
         return;
       }
 
       try {
         const userCredential = await doSignInWithEmailLink(email);
+        console.log(userCredential.user);
         setUser(userCredential.user);
-        console.log("successful authentication: ", user);
+        console.log(user);
       } catch (e) {
         console.error(e);
         setErrorMessage("Link is either invalid or expired");
       }
     }
 
-    verifyCode();
+    verifyCode()
   }, [auth, navigate, searchParams])
 
-  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setIsCreatingAccount(true);
-    if (password != confirmPassword) {
-      setErrorMessage("Password and password confirmation do not match");
-      return;
-    }
-
-    console.log("email: ", email);
-    console.log(checkIsSignInWithEmailLink());
+  const onSubmit = async (data: any) => {
+    const password = data.password;
+    const displayname = data.displayName;
+    console.log("MY SECRET MESSAGE");
 
     if (checkIsSignInWithEmailLink()) {
+      // TODO: Use a more helpful error message here
       if (!user) {
         return;
       }
@@ -65,10 +60,10 @@ export default function FinishSignup() {
         await updatePassword(user, password);
         await updateProfile(user, {
           displayName: displayname
-        });
-
-        console.log("Account created and fully configured");
+        })
+        console.log("Account Created");
         navigate('/dashboard');
+
       } catch (e) {
         const message = errorHandler(e);
         setErrorMessage(message);
@@ -77,62 +72,15 @@ export default function FinishSignup() {
   }
 
   return (
-    <>
-      <h1>Finish Creating Your Account</h1>
-      <form onSubmit={onSubmit}>
-        <label htmlFor="displayname">
-          Enter Display name
-        </label>
-        <input
-          name="displayname"
-          required
-          value={displayname} onChange={(e) => { setDisplayName(e.target.value) }}
-          className="outline"
-        />
+    <div>
+      <FormFactory
+        config={FINISH_SIGN_UP_FORM_CONFIG}
+        onSubmit={onSubmit}
+      />
 
-        <br />
-
-        <label htmlFor="password">
-          Enter Password
-        </label>
-        <input
-          name="password"
-          type="password"
-          autoComplete='password'
-          required
-          value={password} onChange={(e) => { setPassword(e.target.value) }}
-          className="outline"
-        />
-
-        <br />
-
-        <label htmlFor="passwordConfirm">
-          Confirm Password
-        </label>
-        <input
-          name="passwordConfirm"
-          type="password"
-          autoComplete='password'
-          required
-          value={confirmPassword} onChange={(e) => { setConfirmPassword(e.target.value) }}
-          className="outline"
-        />
-
-        <br />
-
-        <button
-          type="submit"
-          className="outline"
-          disabled={isCreatingAccount}
-        >
-          Create Account
-        </button>
-
-      </form >
-      {errorMessage && (
-        <span className='text-red-600 font-bold'>{errorMessage}</span>
-      )
-      }
-    </>
+      {error && (
+        <span className='text-red-600 font-bold'>{error}</span>
+      )}
+    </div>
   )
 }
