@@ -25,6 +25,7 @@ export default function SignUp() {
       setErrorMessage(message);
     }
   }
+
   // Sign in using Google for authentication then redirect to dashboard as logged in user 
   const onGoogleSignIn = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault()
