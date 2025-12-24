@@ -22,7 +22,7 @@ resource "google_cloud_run_v2_service" "default" {
 
   template {
     containers {
-      image = "${var.region}-docker.pkg.dev/${var.project}/${var.container_repo}/api-server:v0"
+      image = "${var.region}-docker.pkg.dev/${var.project}/${var.container_repo}/api-server:v1"
     }
   }
 }

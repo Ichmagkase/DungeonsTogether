@@ -1,9 +1,39 @@
+/* Package endpoints sets up and handles on endpoints */
 package endpoints
 
-import "net/http"
+import (
+	"context"
+	"encoding/json"
+	"log"
+	"net/http"
 
-type AddUserHandler struct{}
+	"dungeonstogether.com/internal/domain"
+)
+
+type AddUserHandler struct {
+	Repo domain.UserRepository
+}
 
 func (h *AddUserHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	w.Write([]byte("Add User Handler"))
+	var user domain.User
+
+	// Marshal JSON into UserRequest
+	err := json.NewDecoder(r.Body).Decode(&user)
+	if err != nil {
+		http.Error(w, "Invalid JSON body", http.StatusBadRequest)
+		log.Fatal(err)
+	}
+
+	// Close body stream after done
+	defer func() {
+		err := r.Body.Close()
+		if err != nil {
+			log.Fatal("Error closing request body: ", err)
+		}
+	}()
+
+	// add user to the database via user-id here
+	h.Repo.CreateUser(context.Background(), user)
+
+	log.Printf("Recieved payload on POST /api/add-user: \n%s", user)
 }
