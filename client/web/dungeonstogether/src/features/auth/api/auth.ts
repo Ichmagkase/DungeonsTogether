@@ -43,13 +43,12 @@ export function doSendSignInLinkToEmail(email: string, link: string) {
   return sendSignInLinkToEmail(auth, email, actionCodeSettings);
 }
 
-export function doSignInWithEmailLink(email: string) {
-  return signInWithEmailLink(auth, email, window.location.href);
+export async function doSignInWithEmailLink(email: string, link: string) {
+  return await signInWithEmailLink(auth, email, link);
 }
 
-
-export function checkIsSignInWithEmailLink() {
-  return isSignInWithEmailLink(auth, window.location.href);
+export function checkIsSignInWithEmailLink(link: string) {
+  return isSignInWithEmailLink(auth, link);
 }
 
 export function doCheckActionCode(oobCode: string) {

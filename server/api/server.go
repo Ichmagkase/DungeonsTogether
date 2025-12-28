@@ -3,14 +3,75 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
+	"strings"
 
 	"dungeonstogether.com/api/endpoints"
 	"dungeonstogether.com/internal/platform/postgres"
+	firebase "firebase.google.com/go"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+func corsMiddleware(next http.Handler) http.Handler {
+	log.Println("cors middleware hit")
+	// TODO: Secure server by providing better CORS headers
+	// TODO: Store allowed origin in environment variable
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+		log.Printf("Headers set\n")
+
+		// Pass pre-flight checks
+		if r.Method == "OPTIONS" {
+			log.Printf("OPTIONS INCOMING")
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
+func authMiddleware(next http.Handler) http.Handler {
+	log.Println("auth middleware hit")
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		auth := r.Header["Authorization"]
+		fmt.Println("Header: ", r.Header)
+
+		if auth == nil {
+			w.WriteHeader(http.StatusUnauthorized)
+			log.Fatal("Error initializing app: Status Unauthortized")
+			return
+		}
+		bearerToken := strings.TrimSpace(strings.TrimPrefix(auth[0], "Bearer"))
+
+		app, err := firebase.NewApp(context.Background(), nil)
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			log.Fatal("Error initializing app:", err)
+			return
+		}
+
+		client, err := app.Auth(context.Background())
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			log.Fatal("Error initializing app:", err)
+			return
+		}
+
+		_, err = client.VerifyIDToken(context.Background(), bearerToken)
+		if err != nil {
+			w.WriteHeader(http.StatusForbidden)
+			log.Fatal("Error initialilzing app:", err)
+			return
+		}
+
+		next.ServeHTTP(w, r)
+	})
+}
 
 func InitializeServer() {
 	// initialize the dependency and inject them here
@@ -23,6 +84,8 @@ func InitializeServer() {
 	campaignRepo := postgres.NewCampaignRepo(pool)
 
 	mux := http.NewServeMux()
+	log.Println("Configuring handler with middleware")
+	handler := corsMiddleware(authMiddleware(mux))
 	mux.Handle("POST /api/add-user", &endpoints.AddUserHandler{
 		Repo: userRepo,
 	})
@@ -33,8 +96,8 @@ func InitializeServer() {
 		Repo: campaignRepo,
 	})
 	log.Println("Server initialized")
-	if err := http.ListenAndServe(":8080", mux); err != nil {
+	if err := http.ListenAndServe(os.Getenv("SERVER_PORT"), handler); err != nil {
 		log.Fatal(err)
 	}
-	log.Fatal(http.ListenAndServe(":8080", mux))
+	log.Fatal(http.ListenAndServe(os.Getenv("SERVER_PORT"), handler))
 }

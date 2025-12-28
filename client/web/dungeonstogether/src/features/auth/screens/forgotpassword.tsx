@@ -1,10 +1,8 @@
 import FormFactory from "@/components/shared/formfactory";
 import { FORGOT_PASSWORD_FORM_CONFIG } from "@/forms/auth.configs";
 import { doSendSignInLinkToEmail } from "../api/auth";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
-
-const emailLink = "http://dungeonstogether.com/auth/reset-password"
 
 export default function ForgotPassword() {
   const [submitted, setSubmit] = useState(false);
@@ -15,7 +13,11 @@ export default function ForgotPassword() {
     setEmail(email);
 
     window.localStorage.setItem('emailForSignIn', email);
-    doSendSignInLinkToEmail(email, emailLink);
+    if (import.meta.env.DEV) {
+      doSendSignInLinkToEmail(email, "http://localhost:5172/auth/reset-password");
+    } else {
+      doSendSignInLinkToEmail(email, "https://dungeonstogether.web.app/auth/reset-password");
+    }
     setSubmit(true);
   }
 

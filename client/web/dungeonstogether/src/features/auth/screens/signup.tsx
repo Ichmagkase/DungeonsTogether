@@ -5,8 +5,6 @@ import { errorHandler } from "@/utils/errors";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
-const emailLink = 'https://localhost:5173/auth/finish-signup';
-
 export default function SignUp() {
   const [errorMessage, setErrorMessage] = useState('');
   const [emailLinkSent, setEmailLinkSent] = useState(false);
@@ -16,7 +14,11 @@ export default function SignUp() {
     const email = data.email;
 
     try {
-      doSendSignInLinkToEmail(email, emailLink);
+      if (import.meta.env.DEV) {
+        doSendSignInLinkToEmail(email, "http://localhost:5173/auth/finish-signup");
+      } else {
+        doSendSignInLinkToEmail(email, "https://dungeonstogether.web.app/auth/finish-signup");
+      }
       window.localStorage.setItem('emailForSignIn', email);
       setEmailLinkSent(true);
     } catch (e) {

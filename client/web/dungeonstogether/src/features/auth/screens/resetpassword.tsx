@@ -4,7 +4,7 @@ import { RESET_PASSWORD_FORM_CONFIG } from "@/forms/auth.configs";
 import { errorHandler } from "@/utils/errors";
 import { updatePassword, type User } from "firebase/auth";
 import { useState, useEffect } from "react";
-import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { doSignInWithEmailLink } from "../api/auth";
 
 export default function ResetPassword() {
@@ -22,8 +22,14 @@ export default function ResetPassword() {
         return;
       }
 
+      const link = window.localStorage.getItem("verifyUserLink")
+      if (link == null) {
+        setError("Invalid session. Please use the same device/browser you requested the link from.")
+        return;
+      }
+
       try {
-        const userCredential = await doSignInWithEmailLink(email);
+        const userCredential = await doSignInWithEmailLink(email, link);
         setUser(userCredential.user);
       } catch (e) {
         console.error(e);

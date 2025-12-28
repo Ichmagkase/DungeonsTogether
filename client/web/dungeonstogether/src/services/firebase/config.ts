@@ -9,5 +9,3 @@ export const firebaseConfig = {
   appId: "1:573795966774:web:05cbaf70ac059dc2d55d97",
   measurementId: "G-0TKTG5JEEN"
 };
-
-

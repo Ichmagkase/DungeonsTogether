@@ -1,4 +1,5 @@
 import { useNavigate, useSearchParams } from "react-router-dom"
+import { useEffect } from "react";
 
 // TODO: Separate this into a UI component and an API component
 
@@ -12,17 +13,9 @@ export default function AuthActionHandler() {
   if (!oobCode) {
     return <p>Invalid link: Missing code.</p>;
   }
-  switch (mode) {
-    case 'resetPassword':
-      navigate(`/auth/reset-password?oobCode=${oobCode}`);
-      break;
 
-    case 'verifyEmail':
-      navigate(`/auth/verify-email?oobCode=${oobCode}`);
-      break;
-
-    default:
-      return <p> Redirecting... </p>
-  }
-
+  useEffect(() => {
+    window.localStorage.setItem('verifyUserLink', window.location.href)
+    navigate(`/auth/finish-signup?oobCode=${oobCode}`);
+  }, [mode, oobCode]);
 }

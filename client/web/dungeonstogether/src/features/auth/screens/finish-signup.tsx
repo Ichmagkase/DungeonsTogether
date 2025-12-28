@@ -6,6 +6,7 @@ import { updatePassword, updateProfile, type User } from "firebase/auth";
 import { errorHandler } from "@/utils/errors";
 import FormFactory from "@/components/shared/formfactory";
 import { FINISH_SIGN_UP_FORM_CONFIG } from "@/forms/auth.configs";
+import AddUser from "@/services/server/adduser";
 
 export default function FinishSignup() {
   const auth = useAuth();
@@ -14,28 +15,37 @@ export default function FinishSignup() {
   const email = window.localStorage.getItem('emailForSignIn');
   const [error, setErrorMessage] = useState('');
   const [user, setUser] = useState<User | null>(null);
-
-  // TODO: Consider throwing an error instead and asking the user to go back to login
-  if (!email) {
-    navigate("/auth/signup");
-    return;
-  }
-
+  // TODO: DELETE BEFORE PUSH
+  const link = window.localStorage.getItem("verifyUserLink")
   useEffect(() => {
+    console.log("Email: ", email);
+    console.log("Link: ", link);
+
+    if (link == null) {
+      setErrorMessage("Invalid user session: no authentication link provided. Make sure you are using the same device and browser you requested the link from.");
+      console.error("finish-signup.tsx: no link");
+      return;
+    }
+
+    if (!email) {
+      setErrorMessage("Invlaid user session: no email provided. Make sure you are using the same device and browser you requested the link from.");
+      console.error("finish-signup.tsx: no email")
+      return;
+    }
+
     const verifyCode = async () => {
       const oobCode = searchParams.get('oobCode');
 
-      // TODO: Consider throwing an error isntead and prompting the user to return to login
       if (!oobCode) {
-        navigate("/auth/signup");
+        setErrorMessage("Invlaid user session: no code provided.");
+        console.error("finish-signup.tsx: no code");
         return;
       }
 
       try {
-        const userCredential = await doSignInWithEmailLink(email);
-        console.log(userCredential.user);
+        const userCredential = await doSignInWithEmailLink(email, link);
+        console.log("User: ", userCredential.user);
         setUser(userCredential.user);
-        console.log(user);
       } catch (e) {
         console.error(e);
         setErrorMessage("Link is either invalid or expired");
@@ -43,16 +53,24 @@ export default function FinishSignup() {
     }
 
     verifyCode()
-  }, [auth, navigate, searchParams])
+  }, [email, auth, navigate, searchParams])
 
   const onSubmit = async (data: any) => {
     const password = data.password;
     const displayname = data.displayName;
-    console.log("MY SECRET MESSAGE");
+    console.log(user)
 
-    if (checkIsSignInWithEmailLink()) {
-      // TODO: Use a more helpful error message here
+    if (link == null) {
+      setErrorMessage("Invalid user session: no authentication link provided. Make sure you are using the same device and browser you requested the link from.");
+      console.error("finish-signup.tsx: no link");
+      return;
+    }
+
+    if (checkIsSignInWithEmailLink(link)) {
+      console.log("logged in");
       if (!user) {
+        setErrorMessage("Invalid user session: failed to log in")
+        console.error("finish-signup.tsx: no user")
         return;
       }
 
@@ -61,6 +79,7 @@ export default function FinishSignup() {
         await updateProfile(user, {
           displayName: displayname
         })
+        await AddUser(user.uid)
         console.log("Account Created");
         navigate('/dashboard');
 
@@ -68,6 +87,10 @@ export default function FinishSignup() {
         const message = errorHandler(e);
         setErrorMessage(message);
       }
+    } else {
+      setErrorMessage("Invalid user session: failed to log in")
+      console.error("finish-signup.tsx: no user")
+      return;
     }
   }
 
