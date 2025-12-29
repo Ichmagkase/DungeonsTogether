@@ -1,9 +1,8 @@
-/* Package api provideshttp server primatives */
+/* Package api provides http server primatives */
 package api
 
 import (
 	"context"
-	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -23,11 +22,9 @@ func corsMiddleware(next http.Handler) http.Handler {
 		w.Header().Set("Access-Control-Allow-Origin", "*")
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
-		log.Printf("Headers set\n")
 
 		// Pass pre-flight checks
 		if r.Method == "OPTIONS" {
-			log.Printf("OPTIONS INCOMING")
 			w.WriteHeader(http.StatusOK)
 			return
 		}
@@ -39,7 +36,6 @@ func authMiddleware(next http.Handler) http.Handler {
 	log.Println("auth middleware hit")
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		auth := r.Header["Authorization"]
-		fmt.Println("Header: ", r.Header)
 
 		if auth == nil {
 			w.WriteHeader(http.StatusUnauthorized)

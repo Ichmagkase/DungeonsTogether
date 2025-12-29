@@ -5,7 +5,7 @@ import { errorHandler } from "@/utils/errors";
 import { updatePassword, type User } from "firebase/auth";
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { doSignInWithEmailLink } from "../api/auth";
+import { doSignInWithEmailLink } from "@/services/firebase/firebase-auth-api";
 
 export default function ResetPassword() {
   const auth = useAuth();
@@ -13,16 +13,18 @@ export default function ResetPassword() {
   const [error, setError] = useState('');
   const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
-  const email = window.localStorage.getItem('emailForSignIn');
-
   useEffect(() => {
+    const link = window.localStorage.getItem("verifyUserLink");
+    window.localStorage.removeItem("verifyUserLink");
+    const email = window.localStorage.getItem('emailForSignIn');
+    window.localStorage.removeItem('emailForSignIn');
+
     const verifyCode = async () => {
       if (!email) {
         setError("Session expired. Please use the same device/browser you requested the link from.");
         return;
       }
 
-      const link = window.localStorage.getItem("verifyUserLink")
       if (link == null) {
         setError("Invalid session. Please use the same device/browser you requested the link from.")
         return;
@@ -41,31 +43,36 @@ export default function ResetPassword() {
   }, [auth, navigate, searchParams])
 
   const onSubmit = async (data: any) => {
-    const password = data.password;
-
-    // TODO: add a more helpful error message here
     if (!user) {
-      setError("Invalid user session");
+      // this happens if the user was not logged in properly
+      console.error("Error: Null user on ResetPassword")
+      setError("Invalid user session: No sign in");
       return;
     }
 
     try {
+      const password = data.password;
+      if (password == null) {
+        console.error("Error: Null password on ResetPassword");
+        setError("Invalid user session: Please use the same device and browser as you requested the code from")
+        return;
+      }
       await updatePassword(user, password);
-      window.localStorage.removeItem('emailForSignIn');
       navigate("/dashboard")
     } catch (e) {
       console.log(e);
       const message = errorHandler(e);
       setError(message);
+      return;
     }
   }
 
   return (
     <div>
-      <FormFactory config={RESET_PASSWORD_FORM_CONFIG} onSubmit={onSubmit} />
       {error && (
         <span className='text-red-600 font-bold'>{error}</span>
       )}
+      <FormFactory config={RESET_PASSWORD_FORM_CONFIG} onSubmit={onSubmit} />
     </div>
   )
 }

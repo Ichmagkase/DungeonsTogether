@@ -1,34 +1,31 @@
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { useAuth } from "@/context/AuthProvider";
-import { checkIsSignInWithEmailLink, doSignInWithEmailLink } from "../api/auth";
-import { updatePassword, updateProfile, type User } from "firebase/auth";
+import { doSignInWithEmailLink, doUpdatePassword, doUpdateProfile } from "@/services/firebase/firebase-auth-api";
 import { errorHandler } from "@/utils/errors";
 import FormFactory from "@/components/shared/formfactory";
 import { FINISH_SIGN_UP_FORM_CONFIG } from "@/forms/auth.configs";
 import AddUser from "@/services/server/adduser";
+import type { User } from "firebase/auth";
 
 export default function FinishSignup() {
-  const auth = useAuth();
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const email = window.localStorage.getItem('emailForSignIn');
-  const [error, setErrorMessage] = useState('');
+  const [searchParams] = useSearchParams();
+  const [error, setError] = useState('');
   const [user, setUser] = useState<User | null>(null);
-  // TODO: DELETE BEFORE PUSH
-  const link = window.localStorage.getItem("verifyUserLink")
+
   useEffect(() => {
-    console.log("Email: ", email);
-    console.log("Link: ", link);
+    const email = window.localStorage.getItem("emailForSignIn");
+    const link = window.localStorage.getItem("verifyUserLink"); // ? window.localStorage.getItem("verifyUserLink") : window.location.href;
 
     if (link == null) {
-      setErrorMessage("Invalid user session: no authentication link provided. Make sure you are using the same device and browser you requested the link from.");
-      console.error("finish-signup.tsx: no link");
+      // Link was never set by the AuthActionHandler component in this browser or device. It was either bypassed or never routed to, thus causing an invalid session
+      console.error("finish-signup.tsx: no link. Using current link");
       return;
     }
 
     if (!email) {
-      setErrorMessage("Invlaid user session: no email provided. Make sure you are using the same device and browser you requested the link from.");
+      // Email was never set by the SignUp component in this browser or device. The user never submitted /auth/signup
+      setError("Invlaid user session: no email provided. Make sure you are using the same device and browser you requested the link from.");
       console.error("finish-signup.tsx: no email")
       return;
     }
@@ -37,70 +34,67 @@ export default function FinishSignup() {
       const oobCode = searchParams.get('oobCode');
 
       if (!oobCode) {
-        setErrorMessage("Invlaid user session: no code provided.");
+        // The only way there would be no oobCode is if there was either not one set by firebase,
+        setError("Invlaid user session: no code provided.");
         console.error("finish-signup.tsx: no code");
         return;
       }
 
       try {
+        console.log(email, link);
         const userCredential = await doSignInWithEmailLink(email, link);
-        console.log("User: ", userCredential.user);
+        console.log("User credential:", userCredential);
         setUser(userCredential.user);
+        window.localStorage.removeItem("emailForSignIn");
+        window.localStorage.removeItem("verifyUserLink");
       } catch (e) {
+        // The email was not a cryptoggraphic match with the url, 
+        // or the code was invalid or expired. 
         console.error(e);
-        setErrorMessage("Link is either invalid or expired");
+        setError("Link is either invalid or expired");
       }
     }
 
     verifyCode()
-  }, [email, auth, navigate, searchParams])
+  }, [navigate, searchParams])
 
   const onSubmit = async (data: any) => {
-    const password = data.password;
-    const displayname = data.displayName;
-    console.log(user)
-
-    if (link == null) {
-      setErrorMessage("Invalid user session: no authentication link provided. Make sure you are using the same device and browser you requested the link from.");
-      console.error("finish-signup.tsx: no link");
+    if (!user) {
+      setError("Invalid user session: failed to log in")
+      console.error("finish-signup.tsx: no user")
       return;
     }
 
-    if (checkIsSignInWithEmailLink(link)) {
-      console.log("logged in");
-      if (!user) {
-        setErrorMessage("Invalid user session: failed to log in")
-        console.error("finish-signup.tsx: no user")
+    try {
+      const password = data.password;
+      const displayname = data.displayName;
+
+      if (password == null || displayname == null) {
+        setError("No password or display name were submitted")
+        console.error("finish-signup.tsx: no displayname or password")
         return;
       }
 
-      try {
-        await updatePassword(user, password);
-        await updateProfile(user, {
-          displayName: displayname
-        })
-        await AddUser(user.uid)
-        console.log("Account Created");
-        navigate('/dashboard');
-
-      } catch (e) {
-        const message = errorHandler(e);
-        setErrorMessage(message);
-      }
-    } else {
-      setErrorMessage("Invalid user session: failed to log in")
-      console.error("finish-signup.tsx: no user")
-      return;
+      await doUpdatePassword(user, password);
+      await doUpdateProfile(user, {
+        displayName: displayname
+      })
+      await AddUser(user.uid)
+      navigate('/dashboard');
+    } catch (e) {
+      const message = errorHandler(e);
+      setError(message);
     }
   }
 
   return (
     <div>
-      <FormFactory
-        config={FINISH_SIGN_UP_FORM_CONFIG}
-        onSubmit={onSubmit}
-      />
-
+      {!error && (
+        <FormFactory
+          config={FINISH_SIGN_UP_FORM_CONFIG}
+          onSubmit={onSubmit}
+        />
+      )}
       {error && (
         <span className='text-red-600 font-bold'>{error}</span>
       )}

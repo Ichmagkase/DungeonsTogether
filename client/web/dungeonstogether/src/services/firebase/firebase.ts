@@ -8,6 +8,6 @@ const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 
 if (import.meta.env.DEV) {
-  connectAuthEmulator(auth, 'http://127.0.0.1:9099')
+  connectAuthEmulator(auth, 'http://localhost:9099')
 }
 

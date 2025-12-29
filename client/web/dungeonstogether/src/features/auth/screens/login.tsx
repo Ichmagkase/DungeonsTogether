@@ -4,19 +4,23 @@ import { useState } from "react";
 import { useAuth } from "@/context/AuthProvider";
 import { useNavigate, Link } from "react-router-dom";
 import { errorHandler } from "@/utils/errors";
-import { doSignInWithEmailAndPassword, doSignInWithGoogle } from "@/features/auth/api/auth";
+import { doSignInWithEmailAndPassword, doSignInWithGoogle } from "@/services/firebase/firebase-auth-api";
 
 export default function Login() {
-  const [error, setErrorMessage] = useState("");
+  const [error, setError] = useState("");
   const user = useAuth();
   const navigate = useNavigate();
 
   const onSubmit = async (data: any) => {
-    const email = data.email
-    const password = data.password
-    console.log("MY SECRET MESSAGE");
-
     try {
+      const email = data.email
+      const password = data.password
+      if (email == null || password == null) {
+        console.error("Error: Null email or password on login")
+        setError("Invalid user session: Please use the same device and browser as you requested the code from")
+        return;
+      }
+
       const thisUser = await doSignInWithEmailAndPassword(email, password)
       user.currentUser = thisUser.user;
       user.loading = false;
@@ -25,7 +29,8 @@ export default function Login() {
     } catch (e: any) {
       console.log(e.code);
       const error = errorHandler(e);
-      setErrorMessage(error);
+      setError(error);
+      return;
     }
   }
 
@@ -41,34 +46,37 @@ export default function Login() {
       navigate('/dashboard')
     } catch (e: any) {
       const message = errorHandler(e);
-      setErrorMessage(message);
+      setError(message);
+      return;
     }
   }
 
   return (
     <div>
-      <FormFactory
-        config={LOGIN_FORM_CONFIG}
-        onSubmit={onSubmit}
-      />
+      {!error && (
+        <>
+          <FormFactory
+            config={LOGIN_FORM_CONFIG}
+            onSubmit={onSubmit}
+          />
 
+          <Link to="/auth/signup" className="border">Sign up</Link>
+          <Link to="/auth/forgot-password" className="border">Forgot Password</Link>
+
+          <button
+            type="button"
+            onClick={onGoogleSignIn}
+            // disabled={isSigningIn}
+            className="outline"
+          >
+            {/* {isSigningIn ? 'Signing in ...' : "Sign in with Google"} */}
+            Sign in with Google
+          </button >
+        </>
+      )}
       {error && (
         <span className='text-red-600 font-bold'>{error}</span>
       )}
-
-      <Link to="/auth/signup" className="border">Sign up</Link>
-      <Link to="/auth/forgot-password" className="border">Forgot Password</Link>
-
-      <button
-        type="button"
-        onClick={onGoogleSignIn}
-        // disabled={isSigningIn}
-        className="outline"
-      >
-        {/* {isSigningIn ? 'Signing in ...' : "Sign in with Google"} */}
-        Sign in with Google
-      </button >
-
     </div>
   )
 }

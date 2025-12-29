@@ -15,7 +15,7 @@ export default function AuthActionHandler() {
   }
 
   useEffect(() => {
-    window.localStorage.setItem('verifyUserLink', window.location.href)
+    window.localStorage.setItem('verifyUserLink', window.location.href);
     navigate(`/auth/finish-signup?oobCode=${oobCode}`);
   }, [mode, oobCode]);
 }

@@ -1,13 +1,17 @@
 import { getAuth } from "firebase/auth";
 
+/**
+ * Add a new user to the backend by userId
+ * @param { string } userId - The userID of the user from Firebase
+ */
 export default async function AddUser(userId: string): Promise<void> {
   const auth = getAuth();
   const user = auth.currentUser;
   if (user) {
     const token = await user.getIdToken();
-
-    const tmp = "https://api-service-573795966774.us-east4.run.app/api/add-user"
-    return await fetch(import.meta.env.DEV ? "http://localhost:8080/api/add-user/" : tmp, {
+    const apiPrefix = import.meta.env.VITE_API_PREFIX;
+    const url = apiPrefix + "/api/add-user"
+    return await fetch(url, {
       method: 'POST',
       body: JSON.stringify({ "user-id": userId }),
       headers: {

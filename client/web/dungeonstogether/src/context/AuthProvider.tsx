@@ -1,6 +1,6 @@
 import React, { useContext, useState, useEffect } from "react"
-import { auth } from "@/services/firebase/firebase"
-import { onAuthStateChanged, type User } from "firebase/auth";
+import { type User } from "firebase/auth";
+import { doOnAuthStateChanged } from "@/services/firebase/firebase-auth-api";
 
 /**
  * Represents a basic AuthContext for the current session 
@@ -26,10 +26,8 @@ export function useAuth() {
 
 /**
  * AuthProvider is a React component that provides AuthContext to the session 
- *
  * @param { children }
- *     represents the entire application (subcomponents of AuthProvider)
- *
+ *     children React nodes 
  * @returns AuthProvider component
  */
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -37,20 +35,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [userLoggedIn, setUserLoggedIn] = useState(false);
   const [loading, setLoading] = useState(true)
 
-  const initializeUser = async (user: User | null) => {
-    if (user) {
-      setCurrentUser({ ...user });
-      setUserLoggedIn(true);
-    } else {
-      setCurrentUser(null);
-      setUserLoggedIn(false);
-    }
-    setLoading(false);
-  }
-
-  // Firebase listener
+  // Auth State listener
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, initializeUser);
+    // Keeping initializeUser inside here prevents from stale closures
+    const initializeUser = async (user: User | null): Promise<void> => {
+      if (user) {
+        setCurrentUser({ ...user });
+        setUserLoggedIn(true);
+      } else {
+        setCurrentUser(null);
+        setUserLoggedIn(false);
+      }
+      setLoading(false);
+    }
+    const unsubscribe = doOnAuthStateChanged(initializeUser);
     return unsubscribe;
   }, [])
 
