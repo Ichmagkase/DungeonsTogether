@@ -3,23 +3,28 @@ package api
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
+	"slices"
 	"strings"
 
 	"dungeonstogether.com/api/endpoints"
 	"dungeonstogether.com/internal/platform/postgres"
-	firebase "firebase.google.com/go"
+	firebase "firebase.google.com/go/v4"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 func corsMiddleware(next http.Handler) http.Handler {
 	log.Println("cors middleware hit")
-	// TODO: Secure server by providing better CORS headers
-	// TODO: Store allowed origin in environment variable
+	allowedOrigins := []string{"http://localhost:5173", "https://127.0.0.1:5173", "http://localhost:5000", "https://dungeonstogether.web.app"}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Access-Control-Allow-Origin", "*")
+		origin := strings.TrimSpace(strings.TrimSuffix(r.Referer(), "/"))
+		log.Println("origin: ", origin)
+		if slices.Contains(allowedOrigins, origin) {
+			w.Header().Set("Access-Control-Allow-Origin", origin)
+		}
 		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 
@@ -44,6 +49,7 @@ func authMiddleware(next http.Handler) http.Handler {
 		}
 		bearerToken := strings.TrimSpace(strings.TrimPrefix(auth[0], "Bearer"))
 
+		fmt.Println("DEBUG: Emulator host: ", os.Getenv("FIREBASE_AUTH_EMULATOR_HOST"))
 		app, err := firebase.NewApp(context.Background(), nil)
 		if err != nil {
 			w.WriteHeader(http.StatusInternalServerError)

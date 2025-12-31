@@ -1,6 +1,8 @@
 import { cva } from "class-variance-authority";
 import { clsx, type ClassValue } from "clsx";
+import { useState } from "react";
 import { twMerge } from "tailwind-merge";
+import { Eye, EyeOff } from "lucide-react"
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -20,7 +22,7 @@ const inputVariants = cva(
     variants: {
       variant: {
         default: "bg-slate-900",
-        fantasy: "border-amber-700",
+        fantasy: "border-(--theme-hl1) text-white w-full",
         error: "border-red-500"
       },
       inputSize: {
@@ -35,7 +37,11 @@ const inputVariants = cva(
   }
 );
 
-export const Input = ({ label, error, variant, inputSize, className, ref, ...props }: InputProps) => {
+export const Input = ({ label, type, error, variant, inputSize, className, ref, ...props }: InputProps) => {
+  const [showPassword, setShowPassword] = useState(false);
+  const isPasswordType = type === "password";
+  const inputType = isPasswordType && showPassword ? "text" : type;
+
   return (
     <div className="flex flex-col w-full gap-1.5">
       {label && (
@@ -43,12 +49,22 @@ export const Input = ({ label, error, variant, inputSize, className, ref, ...pro
           {label}
         </label>
       )}
-
-      <input
-        ref={ref}
-        className={cn(inputVariants({ variant: error ? "error" : variant, inputSize }), className)}
-        {...props}
-      />
+      <div className="relative">
+        <input
+          ref={ref}
+          type={inputType}
+          className={cn(inputVariants({ variant: error ? "error" : variant, inputSize }), className)}
+          {...props} />
+        {isPasswordType && (
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-3 top-1/2 -translate-y-1/2"
+          >
+            {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
+          </button>
+        )}
+      </div>
 
       {error && (
         <span className="text-xs text-red-400 mt-1 px-1">

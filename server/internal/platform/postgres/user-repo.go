@@ -23,7 +23,8 @@ func (r *UserRepo) CreateUser(ctx context.Context, u domain.User) error {
 	`
 	tag, err := r.DB.Exec(ctx, q, u.UserID)
 	if err != nil {
-		log.Fatal(err)
+		log.Println("user-repo.go: Bad DB Exec")
+		log.Println(err)
 		return err
 	}
 	rows := tag.String()

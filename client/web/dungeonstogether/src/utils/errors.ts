@@ -16,6 +16,8 @@ export function errorHandler(e: any): string {
       return "No user exists with this account. Create an account if you do not have one already";
     case "auth/passwords-do-not-match":
       return "Passwords do not match";
+    case "auth/cancelled-popup-request":
+      return "Login popup cancelled. Refresh page and try again."
     default:
       return `Unknown error code ${e.code}. Please open a Github issue or report it to administrator`;
   }

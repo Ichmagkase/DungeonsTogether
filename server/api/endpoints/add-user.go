@@ -21,14 +21,15 @@ func (h *AddUserHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	err := json.NewDecoder(r.Body).Decode(&user)
 	if err != nil {
 		http.Error(w, "Invalid JSON body", http.StatusBadRequest)
-		log.Fatal(err)
+		log.Println("Invalid JSON body: ", err)
+		return
 	}
 
 	// Close body stream after done
 	defer func() {
 		err := r.Body.Close()
 		if err != nil {
-			log.Fatal("Error closing request body: ", err)
+			log.Fatal("add-user.go. BAD CLOSE: Error closing request body: ", err)
 		}
 	}()
 

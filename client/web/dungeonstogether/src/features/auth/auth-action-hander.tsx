@@ -2,7 +2,6 @@ import { useNavigate, useSearchParams } from "react-router-dom"
 import { useEffect } from "react";
 
 // TODO: Separate this into a UI component and an API component
-
 export default function AuthActionHandler() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();

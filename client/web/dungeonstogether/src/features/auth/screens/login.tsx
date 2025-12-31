@@ -5,6 +5,8 @@ import { useAuth } from "@/context/AuthProvider";
 import { useNavigate, Link } from "react-router-dom";
 import { errorHandler } from "@/utils/errors";
 import { doSignInWithEmailAndPassword, doSignInWithGoogle } from "@/services/firebase/firebase-auth-api";
+import { FcGoogle } from 'react-icons/fc';
+import AddUser from "@/services/server/adduser";
 
 export default function Login() {
   const [error, setError] = useState("");
@@ -21,7 +23,7 @@ export default function Login() {
         return;
       }
 
-      const thisUser = await doSignInWithEmailAndPassword(email, password)
+      const thisUser = await doSignInWithEmailAndPassword(email, password);
       user.currentUser = thisUser.user;
       user.loading = false;
       user.userLoggedIn = true;
@@ -43,6 +45,7 @@ export default function Login() {
       user.currentUser = thisUser.user;
       user.loading = false;
       user.userLoggedIn = true;
+      await AddUser(thisUser.user.uid)
       navigate('/dashboard')
     } catch (e: any) {
       const message = errorHandler(e);
@@ -54,29 +57,37 @@ export default function Login() {
   return (
     <div>
       {!error && (
-        <>
+        <div>
           <FormFactory
             config={LOGIN_FORM_CONFIG}
             onSubmit={onSubmit}
           />
+          <br />
+          <div className="flex justify-center gap-5">
+            <Link to="/auth/signup" className="text-white underline">Sign up</Link>
+            <Link to="/auth/forgot-password" className="text-white underline">Forgot Password</Link>
+          </div>
+          <div className="flex justify-center" >
+            <button
+              type="button"
+              onClick={onGoogleSignIn}
+              className="border-(--theme-hl3) border-2 rounded-3xl mt-5 outline bg-(--theme-hl2) p-2"
+            >
+              {/* {isSigningIn ? 'Signing in ...' : "Sign in with Google"} */}
 
-          <Link to="/auth/signup" className="border">Sign up</Link>
-          <Link to="/auth/forgot-password" className="border">Forgot Password</Link>
+              <FcGoogle size={30} />
+            </button >
 
-          <button
-            type="button"
-            onClick={onGoogleSignIn}
-            // disabled={isSigningIn}
-            className="outline"
-          >
-            {/* {isSigningIn ? 'Signing in ...' : "Sign in with Google"} */}
-            Sign in with Google
-          </button >
-        </>
-      )}
-      {error && (
-        <span className='text-red-600 font-bold'>{error}</span>
-      )}
-    </div>
+
+          </div>
+        </div>
+      )
+      }
+      {
+        error && (
+          <span className='text-red-600 font-bold'>{error}</span>
+        )
+      }
+    </div >
   )
 }

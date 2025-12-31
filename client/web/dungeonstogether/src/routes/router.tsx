@@ -8,6 +8,7 @@ import AuthActionHandler from "@/features/auth/auth-action-hander"
 import ResetPassword from "@/features/auth/screens/resetpassword"
 import FinishSignup from "@/features/auth/screens/finish-signup"
 import AuthLayout from "@/features/auth/layouts/auth-layout"
+import Application from "@/Application"
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
 /**
@@ -16,23 +17,29 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
  * All children of PrivateRoute are secured behind auth
  */
 export const router = createBrowserRouter([
-  { path: "/", element: <Navigate to="/home" replace /> },
-  { path: "/home", element: <HomePage /> },
-  { path: "/auth/auth-action-handler", element: <AuthActionHandler /> },
   {
-    element: <AuthLayout />,
+    element: <Application />,
     children: [
-      { path: "/auth/login", element: <Login /> },
-      { path: "/auth/signup", element: <SignUp /> },
-      { path: "/auth/forgot-password", element: <ForgotPassword /> },
-      { path: "/auth/reset-password", element: <ResetPassword /> },
-      { path: "/auth/finish-signup", element: <FinishSignup /> },
-    ]
-  },
-  {
-    element: <PrivateRoute />,
-    children: [
-      { path: "/dashboard", element: <Dashboard /> },
+      { path: "/", element: <Navigate to="/home" replace /> },
+      { path: "/home", element: <HomePage /> },
+      { path: "/auth/auth-action-handler", element: <AuthActionHandler /> },
+      {
+        element: <AuthLayout />,
+        children: [
+          { path: "/auth/login", element: <Login /> },
+          { path: "/auth/signup", element: <SignUp /> },
+          { path: "/auth/forgot-password", element: <ForgotPassword /> },
+          { path: "/auth/reset-password", element: <ResetPassword /> },
+          { path: "/auth/finish-signup", element: <FinishSignup /> },
+        ]
+      },
+      {
+        element: <PrivateRoute />,
+        children: [
+          { path: "/dashboard", element: <Dashboard /> },
+        ]
+      }
+
     ]
   }
 ]);

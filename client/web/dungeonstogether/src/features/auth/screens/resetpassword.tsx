@@ -21,17 +21,24 @@ export default function ResetPassword() {
 
     const verifyCode = async () => {
       if (!email) {
+        console.error("Null email");
         setError("Session expired. Please use the same device/browser you requested the link from.");
         return;
       }
 
       if (link == null) {
-        setError("Invalid session. Please use the same device/browser you requested the link from.")
+        console.error("Null link");
+        setError("Invalid session. Please use the same device/browser you requested the link from.");
         return;
       }
 
       try {
         const userCredential = await doSignInWithEmailLink(email, link);
+        if (user?.displayName == null || user.displayName == undefined) {
+          console.error("Account does not exist");
+          setError("Account does not exist, return to sign up and create an account");
+          return;
+        }
         setUser(userCredential.user);
       } catch (e) {
         console.error(e);

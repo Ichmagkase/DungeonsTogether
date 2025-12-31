@@ -3,15 +3,16 @@
 
 @theme {
   --font-dm-sans: "DM Sans", sans-serif;
+
+  /* CHANGE: Backgrounds go Cool/Neutral */
+  --theme-background1: #0B0C15; /* Almost Black Blue */
+  --theme-background2: #151621; /* Dark Gunmetal */
   
-  --theme-background1: #170E05;
-  --theme-background2: #272510;
-  --theme-background3: #231107;
-  --theme-contrast: #0E1629;
-  --theme-hl1: #16266D; 
-  --theme-hl2: #7168AB;
-  --theme-hl3: #C6DDDE;
-  --theme-hl4: #BD8DC8;
-  --theme-hl5: #D97F7F;
-  --theme-hl6: #15423B;
+  --theme-contrast: #1E1F2E; /* Lighter Cool Grey */
+
+  /* Keep your Cool Highlights, but brighten them */
+  --theme-hl1: #8C82D1; /* Lightened version of your Purple */
+  --theme-hl2: #C6DDDE; /* Your Pale Cyan (Keep this!) */
+  --theme-hl3: #5E6AD2; /* Bright Indigo */
+  --theme-hl4: #D97F7F; /* Keep the Salmon as a rare "Error" color only */
 }

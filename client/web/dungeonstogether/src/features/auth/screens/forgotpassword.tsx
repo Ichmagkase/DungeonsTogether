@@ -58,7 +58,10 @@ export default function ForgotPassword() {
   return (
     <div>
       {!error && (
-        <FormFactory config={FORGOT_PASSWORD_FORM_CONFIG} onSubmit={onSubmit} />
+        <>
+          <FormFactory config={FORGOT_PASSWORD_FORM_CONFIG} onSubmit={onSubmit} />
+          <Link to="/auth/login" className="text-white underline">Return to login</Link>
+        </>
       )}
       {error && (
         <span className='text-red-600 font-bold'>{error}</span>

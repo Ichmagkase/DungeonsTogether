@@ -3,12 +3,11 @@ import { SIGN_UP_FORM_CONFIG } from "@/forms/auth.configs"
 import { doSendSignInLinkToEmail } from "@/services/firebase/firebase-auth-api";
 import { errorHandler } from "@/utils/errors";
 import { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 export default function SignUp() {
   const [error, setError] = useState('');
   const [emailLinkSent, setEmailLinkSent] = useState(false);
-  const navigate = useNavigate();
 
   const onSubmit = async (data: any) => {
     try {
@@ -34,19 +33,6 @@ export default function SignUp() {
     }
   }
 
-  // Sign in using Google for authentication then redirect to dashboard as logged in user 
-  // TODO: Implement this
-  const onGoogleSignIn = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault()
-    try {
-      // const thisUser = await doSignInWithGoogle();
-      navigate('/dashboard')
-    } catch (e: any) {
-      const message = errorHandler(e);
-      setError(message);
-    }
-  }
-
   if (!emailLinkSent) {
     return (
       <div>
@@ -56,13 +42,8 @@ export default function SignUp() {
               config={SIGN_UP_FORM_CONFIG}
               onSubmit={onSubmit}
             />
-            <button
-              type="button"
-              onClick={onGoogleSignIn}
-              className="outline"
-            >
-              Sign up with Google
-            </button>
+
+            <Link to="/auth/login" className="text-white underline">Return to login</Link>
           </>
         )}
         {error && (
@@ -74,12 +55,12 @@ export default function SignUp() {
     return (
       <div>
         {!error && (
-          <>
+          <div className="text-white">
             <h1>Email Link Sent</h1>
-            <Link to="/auth/login" className="outline">
+            <Link to="/auth/login" className="underline">
               Return to login
             </Link>
-          </>
+          </div>
         )}
         {error && (
           <span className='text-red-600 font-bold'>{error}</span>
