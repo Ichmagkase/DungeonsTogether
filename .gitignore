@@ -57,7 +57,7 @@ go.work.sum
 # 3. React Frontend (client/web/)
 # -------------------------------------------------------------------
 # Dependency directory
-client/web/node_modules/
+client/web/dungeonstogether/node_modules/
 
 # Vite build output
 # **CRITICAL**: The folder that Firebase Hosting deploys!
