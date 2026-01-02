@@ -13,12 +13,24 @@ type CreateCampaignHandler struct {
 	Repo domain.CampaignRepository
 }
 
+// CampaignDTO used instead of domain object directly to prevent accidental mapping of invalid data
+type CampaignDTO struct {
+	CampaignName        string `json:"campaign-name"`
+	CampaignDescription string `json:"campaign-description"`
+}
+
 func (h *CreateCampaignHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	var campaign domain.Campaign
+	var campaign CampaignDTO
 	err := json.NewDecoder(r.Body).Decode(&campaign)
 	if err != nil {
 		http.Error(w, "Invalid JSON body", http.StatusBadRequest)
 		log.Fatal(err)
+	}
+
+	campaignDO := domain.Campaign{
+		CampaignName:        campaign.CampaignName,
+		CampaignDescription: campaign.CampaignDescription,
+		CampaignOwnerID:     r.Context().Value("uid").(string),
 	}
 
 	// Close body stream after done
@@ -29,7 +41,7 @@ func (h *CreateCampaignHandler) ServeHTTP(w http.ResponseWriter, r *http.Request
 		}
 	}()
 
-	h.Repo.CreateCampaign(context.Background(), campaign)
+	h.Repo.CreateCampaign(context.Background(), campaignDO)
 
 	log.Printf("Recieved payload on POST /api/create-campaign: \n%s", campaign)
 }

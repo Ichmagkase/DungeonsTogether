@@ -24,6 +24,10 @@ resource "google_cloud_run_v2_service" "default" {
 
   template {
     service_account = google_service_account.cloud_run_sa.email
+    scaling {
+      max_instance_count = 3
+    }
+
     containers {
       image = "${var.region}-docker.pkg.dev/${var.project}/${var.container_repo}/api-server:v1"
       env {
@@ -38,6 +42,12 @@ resource "google_cloud_run_v2_service" "default" {
       env {
         name  = "SERVER_PORT"
         value = ":8080"
+      }
+      resources {
+        limits = {
+          cpu    = "2"
+          memory = "1024Mi"
+        }
       }
     }
   }

@@ -3,10 +3,10 @@ package endpoints
 
 import (
 	"context"
-	"encoding/json"
 	"log"
 	"net/http"
 
+	"dungeonstogether.com/api/middleware"
 	"dungeonstogether.com/internal/domain"
 )
 
@@ -17,24 +17,14 @@ type AddUserHandler struct {
 func (h *AddUserHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var user domain.User
 
-	// Marshal JSON into UserRequest
-	err := json.NewDecoder(r.Body).Decode(&user)
-	if err != nil {
-		http.Error(w, "Invalid JSON body", http.StatusBadRequest)
-		log.Println("Invalid JSON body: ", err)
-		return
+	if u, ok := middleware.GetUIDKey(r.Context()); ok {
+		log.Println(u)
+		user.UserID = u
+		h.Repo.CreateUser(context.Background(), user)
+	} else {
+		log.Println("add-user.go: Error strict casting uid to string")
 	}
 
-	// Close body stream after done
-	defer func() {
-		err := r.Body.Close()
-		if err != nil {
-			log.Fatal("add-user.go. BAD CLOSE: Error closing request body: ", err)
-		}
-	}()
-
 	// add user to the database via user-id here
-	h.Repo.CreateUser(context.Background(), user)
-
 	log.Printf("Recieved payload on POST /api/add-user: \n%s", user)
 }

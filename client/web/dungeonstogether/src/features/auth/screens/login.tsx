@@ -45,7 +45,8 @@ export default function Login() {
       user.currentUser = thisUser.user;
       user.loading = false;
       user.userLoggedIn = true;
-      await AddUser(thisUser.user.uid)
+      const token = await thisUser.user.getIdToken();
+      await AddUser(token)
       navigate('/dashboard')
     } catch (e: any) {
       const message = errorHandler(e);

@@ -21,7 +21,17 @@ export function useAuth() {
   const context = useContext(AuthContext);
   if (context === null) {
     throw new Error("useAuth must be used within an AuthProvider");
-  } return context;
+  }
+  return context;
+}
+
+export function useRequiredUser() {
+  const auth = useAuth();
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error("useRequiredUser used in a public component");
+  }
+  return user;
 }
 
 /**
@@ -40,7 +50,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Keeping initializeUser inside here prevents from stale closures
     const initializeUser = async (user: User | null): Promise<void> => {
       if (user) {
-        setCurrentUser({ ...user });
+        setCurrentUser(user);
         setUserLoggedIn(true);
       } else {
         setCurrentUser(null);

@@ -9,6 +9,7 @@ import ResetPassword from "@/features/auth/screens/resetpassword"
 import FinishSignup from "@/features/auth/screens/finish-signup"
 import AuthLayout from "@/features/auth/layouts/auth-layout"
 import Application from "@/Application"
+import CreateCampaign from "@/features/campaigns/screens/create-campaign"
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
 /**
@@ -37,6 +38,7 @@ export const router = createBrowserRouter([
         element: <PrivateRoute />,
         children: [
           { path: "/dashboard", element: <Dashboard /> },
+          { path: "/create-campaign", element: <CreateCampaign /> }
         ]
       }
 

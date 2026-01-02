@@ -43,8 +43,6 @@ export default function FinishSignup() {
       try {
         console.log(email, link);
         const userCredential = await doSignInWithEmailLink(email, link);
-        // TODO: Check if user account exists here
-        console.log("User credential:", userCredential);
         setUser(userCredential.user);
         if (user?.displayName != null || user?.displayName != undefined) {
           setError("User already exists. Return to login and log in.");
@@ -85,7 +83,10 @@ export default function FinishSignup() {
       await doUpdateProfile(user, {
         displayName: displayname
       });
-      await AddUser(user.uid);
+
+      const token = await user.getIdToken();
+      await AddUser(token);
+
       navigate('/dashboard');
     } catch (e) {
       const message = errorHandler(e);
