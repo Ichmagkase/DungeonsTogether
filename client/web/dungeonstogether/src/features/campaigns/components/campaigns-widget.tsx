@@ -3,43 +3,48 @@ import { useEffect, useState } from "react"
 import CampaignCard from "./campaign-card";
 import { useRequiredUser } from "@/context/AuthProvider";
 import CreateCampaignCard from "./create-campaign-card";
+import JoinCampaignCard from "./join-campaign-card";
 
 export default function CampaignCardsWidget() {
   const [campaignList, setCampaignList] = useState<CampaignCardProps[]>([]);
   const [error, setError] = useState('');
   const user = useRequiredUser();
 
+  const loadCampaigns = async () => {
+    try {
+      const token = await user.getIdToken();
+      const campaignPropsList = getCampaignCards(token)
+      setCampaignList(await campaignPropsList);
+    } catch (e) {
+      setError("Error fetching user's campaigns")
+    }
+  }
+
   useEffect(() => {
     const e = async () => {
-      try {
-        const token = await user.getIdToken();
-        const campaignPropsList = getCampaignCards(token)
-        setCampaignList(await campaignPropsList);
-      } catch (e) {
-        console.error('EVERYBODAH DANCE NYOW')
-        console.error("campaign-widget.tsx: ", e);
-        setError("Error fetching user's campaigns")
-      }
+      await loadCampaigns();
     }
     e();
   }, []);
 
   return (
-    <div className="border border-white text-white">
+    <div className="text-white space-y-5">
       {!error && campaignList.map((campaign) => (
         <div key={campaign.campaignID}>
-          < CampaignCard {...campaign} />
+          <CampaignCard {...campaign} />
         </div>
       ))
       }
       {!error && (
-        <CreateCampaignCard />
+        <div className="flex">
+          {/* Refactor this into CreateOrJoinCampaignCard */}
+          <CreateCampaignCard />
+          <JoinCampaignCard loadCampaigns={loadCampaigns} />
+        </div>
       )}
-      {
-        error && (
-          <span className='text-red-600 font-bold'>{error}</span>
-        )
-      }
+      {error && (
+        <span className='text-red-600 font-bold'>{error}</span>
+      )}
     </div >
   )
 }

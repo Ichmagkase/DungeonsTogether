@@ -1,23 +1,32 @@
 import { type CampaignCardProps } from "@/services/server/campaigns";
+import { Link } from "react-router-dom";
 
 export default function CampaignCard(campaignCardProps: CampaignCardProps) {
+  const campaignid = campaignCardProps.campaignID
   return (
-    <div>
-      <h1>
-        {campaignCardProps.campaignName}
-      </h1>
-      <p>
-        {campaignCardProps.campaignDescription}
-      </p>
-      <button className="border border-white cursor-pointer">
-        Go to campaign
-      </button>
-      <p>
-        Last session: {campaignCardProps.lastSession}
-      </p>
-      <p>
-        Status: {campaignCardProps.campaignStatus}
-      </p>
+    <div className="border p-6 flex space-x-5 bg-(--theme-background2) border-white min-w-[70vw]">
+      <div>
+        <h1>
+          {campaignCardProps.campaignName}
+        </h1>
+        <p>
+          {campaignCardProps.campaignDescription}
+        </p>
+        <div className="flex space-x-7 min-h-[10vh] items-center">
+          <Link to={`/campaign/${campaignid}`} className="bg-(--theme-hl3) cursor-pointer p-3">
+            Go to campaign
+          </Link>
+          <p>
+            Last session: {campaignCardProps.lastSession ? campaignCardProps.lastSession : "No sessions yet"}
+          </p>
+          <p>
+            Status: {campaignCardProps.campaignStatus}
+          </p>
+        </div>
+      </div>
+      <div>
+        Image goes here
+      </div>
     </div>
   )
 }

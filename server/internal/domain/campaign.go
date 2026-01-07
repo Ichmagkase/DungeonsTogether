@@ -1,6 +1,9 @@
 package domain
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 type Campaign struct {
 	CampaignID          string `json:"campaign-id"`
@@ -16,4 +19,9 @@ type CampaignRepository interface {
 	GetCampaignByID(ctx context.Context, campaignID string) (Campaign, error)
 	GetCampaignsByUserID(ctx context.Context, userID string) ([]Campaign, error)
 	AddUserToCampaign(ctx context.Context, campaignID string, userID string) error
+	StoreCampaignInviteCode(ctx context.Context, campaignID string, code string, expiresAt time.Time) error
+	GetCampaignIDByInviteCode(ctx context.Context, code string) (string, error)
+	RemoveUserFromCampaign(ctx context.Context, campaignID string, userID string) error
+	GetStatSpreadByCampaign(ctx context.Context, campaignID string) ([]byte, error)
+	CreateOrUpdateStatSpreadCampaign(ctx context.Context, campaignID string, schema any) error
 }

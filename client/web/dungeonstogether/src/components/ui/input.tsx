@@ -37,7 +37,7 @@ const inputVariants = cva(
   }
 );
 
-export const Input = ({ label, type, error, variant, inputSize, className, ref, ...props }: InputProps) => {
+export const Input = ({ label, type, error, variant, inputSize, value, className, ref, ...props }: InputProps) => {
   const [showPassword, setShowPassword] = useState(false);
   const isPasswordType = type === "password";
   const inputType = isPasswordType && showPassword ? "text" : type;
@@ -51,9 +51,10 @@ export const Input = ({ label, type, error, variant, inputSize, className, ref, 
       )}
       <div className="relative">
         <input
-          ref={ref}
           type={inputType}
           className={cn(inputVariants({ variant: error ? "error" : variant, inputSize }), className)}
+          defaultValue={value}
+          ref={ref}
           {...props} />
         {isPasswordType && (
           <button

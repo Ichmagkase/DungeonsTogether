@@ -23,6 +23,7 @@ func InitializeServer() {
 	}
 	userRepo := postgres.NewUserRepo(pool)
 	campaignRepo := postgres.NewCampaignRepo(pool)
+	characterRepo := postgres.NewCharacterRepo(pool)
 
 	app, err := firebase.NewApp(context.Background(), nil)
 	if err != nil {
@@ -48,6 +49,27 @@ func InitializeServer() {
 	})
 	mux.Handle("GET /api/get-campaigns", &endpoints.GetCampaignHandler{
 		Repo: campaignRepo,
+	})
+	mux.Handle("POST /api/create-campaign-invite-code", &endpoints.CreateCampaignInviteCodeHandler{
+		Repo: campaignRepo,
+	})
+	mux.Handle("POST /api/join-campaign-with-code", &endpoints.JoinCampaignWithCodeHandler{
+		Repo: campaignRepo,
+	})
+	mux.Handle("POST /api/leave-campaign", &endpoints.LeaveCampaignHandler{
+		Repo: campaignRepo,
+	})
+	mux.Handle("GET /api/campaigns/{campaignID}/schema", &endpoints.GetStatSpreadSchemaHandler{
+		Repo: campaignRepo,
+	})
+	mux.Handle("POST /api/campaigns/{campaignID}/schema", &endpoints.UpdateStatSpreadSchemaHandler{
+		Repo: campaignRepo,
+	})
+	mux.Handle("POST /api/campaigns/{campaignID}/character-creation", &endpoints.CreateCharacterHandler{
+		Repo: characterRepo,
+	})
+	mux.Handle("GET /api/campaigns/{campaignID}/characters", &endpoints.GetCharacterHandler{
+		Repo: characterRepo,
 	})
 
 	log.Println("Server initialized")

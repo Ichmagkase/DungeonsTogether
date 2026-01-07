@@ -1,6 +1,7 @@
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/ui/input"
+import Checkbox from "../ui/checkbox";
 
 // TODO: This is a fully custom solution. Document the hell out of it.
 
@@ -17,6 +18,22 @@ interface FormFactoryProps {
   /* Form callback function */
   onSubmit: (data: any) => void;
 }
+
+// function getSafeDefaultValue(field: any) {
+//   if (field.defaultValue !== undefined) {
+//     return field.defaultValue;
+//   }
+//
+//   switch (field.type) {
+//     case "number":
+//       return 0;
+//     case "checkbox":
+//     case "switch":
+//       return false;
+//     default:
+//       return "";
+//   }
+// }
 
 /**
  * Build a form from a form config
@@ -47,21 +64,29 @@ export default function FormFactory({ config, onSubmit }: FormFactoryProps) {
     resolver: zodResolver(config.schema),
   });
 
+  const renderField = (field: any) => {
+    const commonProps = {
+      label: field.label,
+      type: field.type,
+      variant: field.variant,
+      error: errors[field.name],
+      ...register(field.name)
+    }
+
+    switch (field.type) {
+      case 'text':
+      case 'email':
+      case 'password':
+        return <Input key={field.name} value={""} {...commonProps} placeholder={field.placeholder} />
+      case 'checkbox':
+        return <Checkbox key={field.name} {...commonProps} />
+    }
+  }
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="text-white space-y-5">
-
       { /* Render all fields in config */}
-      {config.fields.map((field) => (
-        <Input
-          key={field.name}
-          label={field.label}
-          type={field.type || "text"}
-          placeholder={field.placeholder}
-          variant={field.variant}
-          error={errors[field.name]}
-          {...register(field.name)}
-        />
-      ))}
+      {config.fields.map((field) => (renderField(field)))}
 
       <button
         type="submit"

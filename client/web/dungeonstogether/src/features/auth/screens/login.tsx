@@ -84,11 +84,9 @@ export default function Login() {
         </div>
       )
       }
-      {
-        error && (
-          <span className='text-red-600 font-bold'>{error}</span>
-        )
-      }
+      {error && (
+        <span className='text-red-600 font-bold'>{error}</span>
+      )}
     </div >
   )
 }

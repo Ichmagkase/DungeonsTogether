@@ -16,3 +16,7 @@
   --theme-hl3: #5E6AD2; /* Bright Indigo */
   --theme-hl4: #D97F7F; /* Keep the Salmon as a rare "Error" color only */
 }
+
+h1 {
+  @apply text-2xl font-bold
+}

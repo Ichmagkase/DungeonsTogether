@@ -22,7 +22,9 @@ func (h *GetCampaignHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "error fetching campaigns", http.StatusInternalServerError)
 		}
 		if err := json.NewEncoder(w).Encode(campaignsList); err != nil {
+			log.Println(err)
 			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
 		}
 		log.Println("Successfully send data from /api/get-campaigns")
 	} else {
