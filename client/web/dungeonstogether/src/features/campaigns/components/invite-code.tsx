@@ -1,5 +1,5 @@
 import { useRequiredUser } from "@/context/AuthProvider";
-import { createCampaignInviteCode } from "@/services/server/campaigns";
+import { createAndGetInvite } from "@/services/server/invites";
 import { useState } from "react";
 
 export default function InviteCode({ campaignID }: { campaignID: string }) {
@@ -14,7 +14,7 @@ export default function InviteCode({ campaignID }: { campaignID: string }) {
     e.preventDefault();
     const token = await user.getIdToken();
     setClicked(true);
-    const campaignCode = await createCampaignInviteCode(token, campaignID)
+    const campaignCode = await createAndGetInvite(token, campaignID)
 
     setCode({
       inviteCode: campaignCode.inviteCode,

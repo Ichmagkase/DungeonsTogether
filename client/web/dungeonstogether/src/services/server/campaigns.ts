@@ -1,4 +1,5 @@
 import z from "zod";
+import { apiPrefix } from "./config";
 
 const CampaignCardSchema = z.object({
   "campaign-id": z.string(),
@@ -17,24 +18,11 @@ const CampaignCardSchema = z.object({
 }));
 
 export type CampaignCardProps = z.infer<typeof CampaignCardSchema>;
-const apiPrefix = import.meta.env.VITE_API_PREFIX;
 
-const CampaignCodeSchema = z.object({
-  "invite-code": z.string(),
-  "expires-at": z.string()
-}).transform((data) => ({
-  inviteCode: data["invite-code"],
-  expirationDate: data["expires-at"]
-}));
+// Get Campaign Cards
+export async function getCampaigns(token: string): Promise<CampaignCardProps[]> {
 
-export type CampaignCodeProps = z.infer<typeof CampaignCodeSchema>;
-
-/**
- * Fetch campaign cards for a specific user
- */
-export async function getCampaignCards(token: string): Promise<CampaignCardProps[]> {
-
-  const url = apiPrefix + "/api/get-campaigns";
+  const url = apiPrefix + "/api/v1/campaigns";
   return await fetch(url, {
     method: 'GET',
     headers: {
@@ -51,72 +39,11 @@ export async function getCampaignCards(token: string): Promise<CampaignCardProps
     })
 }
 
-export async function createCampaignInviteCode(token: string, campaignID: string): Promise<CampaignCodeProps> {
-  const url = apiPrefix + "/api/create-campaign-invite-code";
-  return await fetch(url, {
-    method: 'POST',
-    body: JSON.stringify({
-      "campaign-id": campaignID,
-    }),
-    headers: {
-      'Content-type': 'application/json',
-      'Authorization': `Bearer ${token}`,
-    }
-  })
-    .then(async (response) => {
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-      const bodyData = await response.json();
-      console.log("Response data: ");
-      return CampaignCodeSchema.parse(bodyData)
-    })
-}
-
-export async function joinCampaignWithCode(token: string, code: string): Promise<void> {
-  const url = apiPrefix + "/api/join-campaign-with-code";
-  return await fetch(url, {
-    method: 'POST',
-    body: JSON.stringify({
-      "code": code,
-    }),
-    headers: {
-      'Content-type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    }
-  })
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-      console.log("/api/join-campaign-with-code request sent successfully")
-    });
-}
-
-export async function leaveCampaign(token: string, campaignID: string): Promise<void> {
-  const url = apiPrefix + "/api/leave-campaign";
-  return await fetch(url, {
-    method: 'POST',
-    body: JSON.stringify({
-      "campaign-id": campaignID
-    }),
-    headers: {
-      'Content-type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    }
-  })
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-    })
-}
-
 /**
 * Create campaign card
 */
 export async function createCampaign(token: string, partialCampaign: { campaignName: string, campaignDescription: string }): Promise<void> {
-  const url = apiPrefix + "/api/create-campaign";
+  const url = apiPrefix + "/api/v1/campaigns";
   return await fetch(url, {
     method: 'POST',
     body: JSON.stringify({
@@ -135,44 +62,4 @@ export async function createCampaign(token: string, partialCampaign: { campaignN
       console.log("/api/create-campaign request sent successfully")
     });
 }
-
-export async function getStatSpreadSchemaFromCampaign(token: string, campaignID: string) {
-  const url = apiPrefix + `/api/campaigns/${campaignID}/schema`
-  return await fetch(url, {
-    method: 'GET',
-    headers: {
-      'Content-type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    }
-  })
-    .then(async (response) => {
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-      const bodyData = await response.json()
-      return bodyData;
-    })
-}
-
-export async function updateStatSpreadSchemaForCampaign(token: string, campaignID: string, statSpreadSchema: { statName: string, statValue: number }[]) {
-  const url = apiPrefix + `/api/campaigns/${campaignID}/schema`
-  return await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-type': 'application/json',
-      'Authorization': `Bearer ${token}`
-    },
-    body: JSON.stringify({
-      "campaign-id": campaignID,
-      "stat-spread-schema": statSpreadSchema
-    })
-  })
-    .then(async (response) => {
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`);
-      }
-      console.log("/api/create-campaign request sent successfully")
-    })
-}
-
 

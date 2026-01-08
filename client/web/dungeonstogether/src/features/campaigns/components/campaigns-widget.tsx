@@ -1,4 +1,4 @@
-import { getCampaignCards, type CampaignCardProps } from "@/services/server/campaigns"
+import { getCampaigns, type CampaignCardProps } from "@/services/server/campaigns"
 import { useEffect, useState } from "react"
 import CampaignCard from "./campaign-card";
 import { useRequiredUser } from "@/context/AuthProvider";
@@ -13,7 +13,7 @@ export default function CampaignCardsWidget() {
   const loadCampaigns = async () => {
     try {
       const token = await user.getIdToken();
-      const campaignPropsList = getCampaignCards(token)
+      const campaignPropsList = getCampaigns(token)
       setCampaignList(await campaignPropsList);
     } catch (e) {
       setError("Error fetching user's campaigns")

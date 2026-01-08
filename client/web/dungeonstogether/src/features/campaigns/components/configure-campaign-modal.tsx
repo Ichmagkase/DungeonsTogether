@@ -1,5 +1,5 @@
 import { useRequiredUser } from "@/context/AuthProvider";
-import { getStatSpreadSchemaFromCampaign, updateStatSpreadSchemaForCampaign } from "@/services/server/campaigns";
+import { getStatSpreadSchemaFromCampaign, updateStatSpreadSchemaForCampaign } from "@/services/server/stats";
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 

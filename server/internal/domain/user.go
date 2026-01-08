@@ -7,6 +7,6 @@ type User struct {
 }
 
 type UserRepository interface {
-	CreateUser(ctx context.Context, u User) error
-	GetUserByID(ctx context.Context, id string) (User, error)
+	CreateUser(ctx context.Context, u User) error             // MakeUser
+	GetUserByID(ctx context.Context, id string) (User, error) // TODO: GetUserBySession
 }

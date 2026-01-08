@@ -6,7 +6,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { errorHandler } from "@/utils/errors";
 import { doSignInWithEmailAndPassword, doSignInWithGoogle } from "@/services/firebase/firebase-auth-api";
 import { FcGoogle } from 'react-icons/fc';
-import AddUser from "@/services/server/adduser";
+import CreateUser from "@/services/server/users";
 
 export default function Login() {
   const [error, setError] = useState("");
@@ -46,7 +46,7 @@ export default function Login() {
       user.loading = false;
       user.userLoggedIn = true;
       const token = await thisUser.user.getIdToken();
-      await AddUser(token)
+      await CreateUser(token)
       navigate('/dashboard')
     } catch (e: any) {
       const message = errorHandler(e);
@@ -72,7 +72,7 @@ export default function Login() {
             <button
               type="button"
               onClick={onGoogleSignIn}
-              className="border-(--theme-hl3) border-2 rounded-3xl mt-5 outline bg-(--theme-hl2) p-2"
+              className="border-(--theme-hl3) border-2 rounded-3xl mt-5 outline bg-(--theme-hl2) p-2 cursor-pointer"
             >
               {/* {isSigningIn ? 'Signing in ...' : "Sign in with Google"} */}
 

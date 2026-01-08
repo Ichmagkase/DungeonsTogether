@@ -1,13 +1,14 @@
+import { apiPrefix } from "./config";
+
+
 /**
  * Add a new user to the backend by userId
  * @param { string } token - the JWT token provided by Firebase
  */
-export default async function AddUser(token: string): Promise<void> {
-  const apiPrefix = import.meta.env.VITE_API_PREFIX;
-  const url = apiPrefix + "/api/add-user"
+export default async function CreateUser(token: string): Promise<void> {
+  const url = apiPrefix + "/api/v1/users"
   return await fetch(url, {
     method: 'POST',
-    body: "{}",
     headers: {
       'Content-type': 'application/json',
       'Authorization': `Bearer ${token}`

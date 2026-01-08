@@ -1,3 +1,4 @@
+/* Package domain defines common domain objects for server */
 package domain
 
 import (

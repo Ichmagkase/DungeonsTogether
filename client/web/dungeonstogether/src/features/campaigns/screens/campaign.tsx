@@ -3,7 +3,7 @@ import InviteCode from "../components/invite-code";
 import ConfigureCampaignModal from "../components/configure-campaign-modal";
 import { useNavigate, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { leaveCampaign } from "@/services/server/campaigns";
+import { removePlayer } from "@/services/server/players";
 import CharacterWidget from "@/features/characters/components/character-widget";
 
 export default function CampaignPage() {
@@ -31,7 +31,7 @@ export default function CampaignPage() {
       setError("Error getting CampaignID, or a campaign with this ID does not exist")
       return;
     }
-    await leaveCampaign(token, campaignID)
+    await removePlayer(token, campaignID)
     navigate("/dashboard")
   }
 

@@ -4,7 +4,7 @@ import { doSignInWithEmailLink, doUpdatePassword, doUpdateProfile } from "@/serv
 import { errorHandler } from "@/utils/errors";
 import FormFactory from "@/components/shared/formfactory";
 import { FINISH_SIGN_UP_FORM_CONFIG } from "@/forms/auth.configs";
-import AddUser from "@/services/server/adduser";
+import CreateUser from "@/services/server/users";
 import type { User } from "firebase/auth";
 
 export default function FinishSignup() {
@@ -85,7 +85,7 @@ export default function FinishSignup() {
       });
 
       const token = await user.getIdToken();
-      await AddUser(token);
+      await CreateUser(token);
 
       navigate('/dashboard');
     } catch (e) {
