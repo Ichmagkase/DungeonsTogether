@@ -25,4 +25,5 @@ type CampaignRepository interface {
 	RemoveUserFromCampaign(ctx context.Context, campaignID string, userID string) error
 	GetStatSpreadByCampaign(ctx context.Context, campaignID string) ([]byte, error)
 	CreateOrUpdateStatSpreadCampaign(ctx context.Context, campaignID string, schema any) error
+	GetPlayersByCampaign(ctx context.Context, campaignID string) ([]User, error)
 }

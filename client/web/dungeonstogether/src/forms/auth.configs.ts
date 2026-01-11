@@ -3,7 +3,7 @@ import { z } from "zod";
 // Login Form input validation
 export const loginSchema = z.object({
   email: z.email("Invalid email address"),
-  password: z.string().min(8, "Password too short"),
+  password: z.string().min(8, "Password too short").max(100),
 });
 
 // Login Form fields
@@ -54,9 +54,9 @@ export const SIGN_UP_FORM_CONFIG = {
 
 // Finish sign up form input validation
 export const finishSignupSchema = z.object({
-  displayName: z.string(),
-  password: z.string(),
-  confirmPassword: z.string()
+  displayName: z.string().min(3, "Display name must be at least 3 characters long").max(20, "Display name must be between 3 and 20 characters"),
+  password: z.string().max(32, "Password must be between 8 and 32 characters"),
+  confirmPassword: z.string().max(32, "Password must be between 8 and 32 characters")
 })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Password do not match",
@@ -95,7 +95,7 @@ export const FINISH_SIGN_UP_FORM_CONFIG = {
 
 // Forgot password form validation schema
 export const forgotPasswordSchema = z.object({
-  email: z.email("invalid email address"),
+  email: z.email("Invalid email address"),
 })
 
 // Forgot password form fields
@@ -116,8 +116,8 @@ export const FORGOT_PASSWORD_FORM_CONFIG = {
 
 // Reset password form validation schema
 export const resetPasswordSchema = z.object({
-  password: z.string(),
-  confirmPassword: z.string()
+  password: z.string().min(8, "Password too short").max(32, "Password must be between 8 and 32 characters"),
+  confirmPassword: z.string().min(8, "Password too short").max(32, "Password must be between 8 and 32 characters")
 })
 
 // Reset password form fields

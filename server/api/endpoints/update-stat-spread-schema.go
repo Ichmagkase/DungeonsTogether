@@ -25,6 +25,5 @@ func (h *UpdateStatSpreadSchemaHandler) ServeHTTP(w http.ResponseWriter, r *http
 		log.Println("update-stat-spread-schema.go: Error decoding body: ", err)
 		http.Error(w, "Invalid JSON body", http.StatusBadRequest)
 	}
-	log.Println(statSpreadSchema.StatSpreadSchema)
 	h.Repo.CreateOrUpdateStatSpreadCampaign(context.Background(), statSpreadSchema.CampaignID, statSpreadSchema.StatSpreadSchema)
 }

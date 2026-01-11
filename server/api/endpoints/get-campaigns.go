@@ -15,7 +15,23 @@ type GetCampaignHandler struct {
 }
 
 func (h *GetCampaignHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	if u, ok := middleware.GetUIDKey(r.Context()); ok {
+	campaignID := r.URL.Query().Get("campaignID")
+	u, ok := middleware.GetUIDKey(r.Context())
+	if !ok {
+		log.Println("get-campaigns.go: Error strict casting uid to string")
+	}
+	if campaignID != "" {
+		campaign, err := h.Repo.GetCampaignByID(context.Background(), campaignID)
+		if err != nil {
+			log.Println("get-campaigns.go: Error getting campaign")
+			http.Error(w, "error fetching campaign", http.StatusInternalServerError)
+		}
+		if err := json.NewEncoder(w).Encode(campaign); err != nil {
+			log.Println(err)
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+	} else {
 		campaignsList, err := h.Repo.GetCampaignsByUserID(context.Background(), u)
 		if err != nil {
 			log.Println("get-campaigns.go: Error getting campaigns list")
@@ -26,8 +42,5 @@ func (h *GetCampaignHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		log.Println("Successfully send data from /api/get-campaigns")
-	} else {
-		log.Println("get-campaigns.go: Error strict casting uid to string")
 	}
 }

@@ -108,16 +108,19 @@ func (r *CampaignRepo) GetCampaignIDByInviteCode(ctx context.Context, code strin
 }
 
 func (r *CampaignRepo) GetCampaignByID(ctx context.Context, campaignID string) (domain.Campaign, error) {
-	var c domain.Campaign
 	q := `
 		SELECT * FROM campaign WHERE campaign_id=$1
 	`
-	res := r.DB.QueryRow(ctx, q, campaignID)
-	err := res.Scan(&c.CampaignID, &c.CampaignOwnerID, &c.CampaignName)
+	row, err := r.DB.Query(ctx, q, campaignID)
 	if err != nil {
+		log.Println("campaign-repo.go: Error collecting campaign by ID: ", err)
+	}
+	c, err := pgx.CollectOneRow(row, pgx.RowToStructByName[domain.Campaign])
+	// err := res.Scan(&c)
+	if err != nil {
+		log.Println("campaign-repo.go: ", err)
 		return domain.Campaign{}, err
 	}
-	log.Print(c)
 
 	return c, nil
 }
@@ -175,7 +178,23 @@ func (r *CampaignRepo) GetStatSpreadByCampaign(ctx context.Context, campaignID s
 		log.Println("campaign-repo.go: error getting stat spread for campaign: ", err)
 		return nil, err
 	}
-	log.Println(string(statSchema))
 
 	return statSchema, nil
+}
+
+func (r *CampaignRepo) GetPlayersByCampaign(ctx context.Context, campaignID string) ([]domain.User, error) {
+	q := `
+		SELECT users.user_id, users.display_name FROM campaign_members JOIN users ON users.user_id = campaign_members.user_id WHERE campaign_id=$1;
+	`
+	res, err := r.DB.Query(ctx, q, campaignID)
+	if err != nil {
+		log.Println("campaign-repo.go: error getting players from campaign")
+		return nil, err
+	}
+	playerList, err := pgx.CollectRows(res, pgx.RowToStructByName[domain.User])
+	if err != nil {
+		log.Println("campaign-repo.go: error getting playerList from data: ", err)
+	}
+
+	return playerList, nil
 }

@@ -35,20 +35,26 @@ export default function SignUp() {
 
   if (!emailLinkSent) {
     return (
-      <div>
-        {!error && (
-          <>
-            <FormFactory
-              config={SIGN_UP_FORM_CONFIG}
-              onSubmit={onSubmit}
-            />
+      <div className="space-y-6">
+        <div className="text-white text-center">
+          <h1>Verify Email</h1>
+        </div>
+        <div>
+          {!error && (
+            <>
+              <FormFactory
+                config={SIGN_UP_FORM_CONFIG}
+                onSubmit={onSubmit}
+              />
 
-            <Link to="/auth/login" className="text-white underline">Return to login</Link>
-          </>
-        )}
-        {error && (
-          <span className='text-red-600 font-bold'>{error}</span>
-        )}
+              <Link to="/auth/login" className="text-white underline">Return to login</Link>
+            </>
+          )}
+          {error && (
+            <span className='text-red-600 font-bold'>{error}</span>
+          )}
+        </div>
+
       </div>
     )
   } else {

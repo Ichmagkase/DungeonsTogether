@@ -16,19 +16,18 @@ type GetCharacterHandler struct {
 
 func (h *GetCharacterHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	campaignID := r.PathValue("campaignID")
-	if u, ok := middleware.GetUIDKey(r.Context()); ok {
-		characterList, err := h.Repo.GetCampaignCharactersByUserID(context.Background(), u, campaignID)
-		if err != nil {
-			log.Println(err)
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		log.Println(characterList)
-		if err := json.NewEncoder(w).Encode(characterList); err != nil {
-			log.Println(err)
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-		}
-	} else {
+	u, ok := middleware.GetUIDKey(r.Context())
+	if !ok {
 		log.Println("get-characters.go: Error strict casting uid to string")
+	}
+	characterList, err := h.Repo.GetCampaignCharactersByUserID(context.Background(), u, campaignID)
+	if err != nil {
+		log.Println("get-characters.go: ", err)
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+	if err := json.NewEncoder(w).Encode(characterList); err != nil {
+		log.Println("get-characters.go: ", err)
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 	}
 }

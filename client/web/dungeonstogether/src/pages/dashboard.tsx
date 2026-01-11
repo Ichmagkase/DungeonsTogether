@@ -1,27 +1,18 @@
 import CampaignCardsWidget from "@/features/campaigns/components/campaigns-widget";
 
-// interface UserProps {
-//   token: string,
-//   userID: string
-// }
 /**
  * Private user-specific dashboard
  */
 export default function Dashboard() {
-  // const user = useRequiredUser();
-
-  // useEffect(() => {
-  //   // do some auth shit in here
-  //   const verifyUser = async () => {
-  //     const token = await user.getIdToken();
-  //   }
-  //
-  //   // verifyUser();
-  // }, [])
-  //
   return (
-    <div className="bg-(--theme-background1) w-screen min-h-screen flex flex-row p-5">
+    <div className="bg-(--theme-background1) w-screen h-screen md:flex md:flex-row p-5 space-x-6">
       <CampaignCardsWidget />
+      <div className="bg-(--theme-background2) w-full text-white p-6 space-y-6 border border-white">
+        <div className="text-center">
+          <h1>Welcome to Dungeons Together</h1>
+        </div>
+        <p>This project in W.I.P., and more features will be coming soon!</p>
+      </div>
     </div>
   )
 }

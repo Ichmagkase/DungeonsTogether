@@ -6,6 +6,7 @@ import { Eye, EyeOff } from "lucide-react"
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
+  size?: number;
   error?: { message?: string };
   variant?: "default" | "fantasy" | "error";
   inputSize?: "sm" | "md" | "lg" | null;
@@ -29,7 +30,7 @@ const inputVariants = cva(
         sm: "text-sm",
         md: "text-base",
         lg: "text-lg"
-      }
+      },
     },
     defaultVariants: {
       variant: "default",
@@ -37,7 +38,7 @@ const inputVariants = cva(
   }
 );
 
-export const Input = ({ label, type, error, variant, inputSize, value, className, ref, ...props }: InputProps) => {
+export const Input = ({ label, type, error, variant, inputSize, value, size, className, ref, ...props }: InputProps) => {
   const [showPassword, setShowPassword] = useState(false);
   const isPasswordType = type === "password";
   const inputType = isPasswordType && showPassword ? "text" : type;
@@ -54,6 +55,7 @@ export const Input = ({ label, type, error, variant, inputSize, value, className
           type={inputType}
           className={cn(inputVariants({ variant: error ? "error" : variant, inputSize }), className)}
           defaultValue={value}
+          size={size}
           ref={ref}
           {...props} />
         {isPasswordType && (

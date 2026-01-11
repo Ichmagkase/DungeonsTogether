@@ -3,7 +3,8 @@ package domain
 import "context"
 
 type User struct {
-	UserID string `json:"user-id"`
+	UserID      string `json:"user-id"`
+	DisplayName string `json:"display-name"`
 }
 
 type UserRepository interface {

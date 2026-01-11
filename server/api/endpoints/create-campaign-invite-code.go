@@ -28,16 +28,13 @@ func (h *CreateCampaignInviteCodeHandler) ServeHTTP(w http.ResponseWriter, r *ht
 	err := json.NewDecoder(r.Body).Decode(&campaignInviteCode)
 	if err != nil {
 		http.Error(w, "Invalid JSON body", http.StatusBadRequest)
-		log.Println(err)
+		log.Println("create-campaign-invite-code.go: ", err)
 		return
 	}
-	log.Println(campaignInviteCode)
 	campaignID := campaignInviteCode.CampaignID
 	code := utils.GenerateNewInviteCode()
 	h.Repo.StoreCampaignInviteCode(context.Background(), campaignID, code.Code, code.ExpiresAt)
 
-	log.Println(code.Code)
-	log.Println(code.ExpiresAt)
 	resp := CreateInviteCodeResponse{
 		InviteCode: code.Code,
 		ExpiresAt:  code.ExpiresAt.String(),

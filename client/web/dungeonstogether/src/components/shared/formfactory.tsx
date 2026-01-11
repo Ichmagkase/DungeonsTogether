@@ -2,6 +2,7 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/ui/input"
 import Checkbox from "../ui/checkbox";
+import { Textarea } from "../ui/textarea";
 
 // TODO: This is a fully custom solution. Document the hell out of it.
 
@@ -78,6 +79,8 @@ export default function FormFactory({ config, onSubmit }: FormFactoryProps) {
       case 'email':
       case 'password':
         return <Input key={field.name} value={""} {...commonProps} placeholder={field.placeholder} />
+      case 'textarea':
+        return <Textarea key={field.name} {...commonProps} placeholder={field.placeholder} />
       case 'checkbox':
         return <Checkbox key={field.name} {...commonProps} />
     }

@@ -37,7 +37,6 @@ export default function ConfigureCampaignModal({ campaignID }: { campaignID: str
   // TODO: better errors?
   const onSubmit = (data: any) => {
     try {
-      console.log(token)
       updateStatSpreadSchemaForCampaign(token, campaignID, data.stats);
     } catch (e) {
       console.error("configure-campaign.tsx: ", e);

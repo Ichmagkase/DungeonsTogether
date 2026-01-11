@@ -9,7 +9,8 @@ import {
   type Unsubscribe,
   type User,
   updatePassword,
-  updateProfile
+  updateProfile,
+  signOut
 } from "firebase/auth"
 // this is auth directly from firebase auth for this application,
 // which is also provided by the context
@@ -44,6 +45,11 @@ export async function doUpdateProfile(user: User, { displayName,
  */
 export function doOnAuthStateChanged(doFunction: any): Unsubscribe {
   return onAuthStateChanged(auth, doFunction);
+}
+
+export async function doSignOut() {
+  await signOut(auth);
+  console.log("Sign out");
 }
 
 /**

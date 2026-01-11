@@ -20,9 +20,9 @@ const CampaignCardSchema = z.object({
 export type CampaignCardProps = z.infer<typeof CampaignCardSchema>;
 
 // Get Campaign Cards
-export async function getCampaigns(token: string): Promise<CampaignCardProps[]> {
-
-  const url = apiPrefix + "/api/v1/campaigns";
+export async function getCampaigns(token: string, campaignID?: string): Promise<CampaignCardProps[]> {
+  const queryParams = campaignID ? `?campaignID=${campaignID}` : "";
+  const url = apiPrefix + "/api/v1/campaigns" + queryParams;
   return await fetch(url, {
     method: 'GET',
     headers: {
@@ -35,7 +35,9 @@ export async function getCampaigns(token: string): Promise<CampaignCardProps[]> 
         throw new Error(`HTTP error! Status: ${response.status}`);
       }
       const bodyData = await response.json();
-      return z.array(CampaignCardSchema).parse(bodyData);
+      const normalizedData = Array.isArray(bodyData) ? bodyData : [bodyData]
+
+      return z.array(CampaignCardSchema).parse(normalizedData);
     })
 }
 

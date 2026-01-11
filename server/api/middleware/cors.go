@@ -9,7 +9,7 @@ import (
 
 func CorsMiddleware(next http.Handler) http.Handler {
 	log.Println("CORS run")
-	allowedOrigins := []string{"http://localhost:5173", "https://127.0.0.1:5173", "http://localhost:5000", "http://127.0.0.1:5000", "https://dungeonstogether.web.app"}
+	allowedOrigins := []string{"http://localhost:5173", "https://127.0.0.1:5173", "http://localhost:5000", "http://127.0.0.1:5000", "https://dungeonstogether.com"}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		origin := strings.TrimSpace(strings.TrimSuffix(r.Referer(), "/"))
 		if slices.Contains(allowedOrigins, origin) {
@@ -20,7 +20,6 @@ func CorsMiddleware(next http.Handler) http.Handler {
 
 		// Pass pre-flight checks
 		if r.Method == "OPTIONS" {
-			log.Println("pre-flight checks OPTIONS caught")
 			w.WriteHeader(http.StatusOK)
 			return
 		}

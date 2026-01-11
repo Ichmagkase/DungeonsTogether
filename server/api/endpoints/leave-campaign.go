@@ -20,7 +20,6 @@ type LeaveCampaignDTO struct {
 
 func (h *LeaveCampaignHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var leaveCampaign LeaveCampaignDTO
-	log.Println("ping pong!")
 
 	err := json.NewDecoder(r.Body).Decode(&leaveCampaign)
 	if err != nil {

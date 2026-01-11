@@ -25,7 +25,7 @@ func (h *CreateCampaignHandler) ServeHTTP(w http.ResponseWriter, r *http.Request
 	err := json.NewDecoder(r.Body).Decode(&campaign)
 	if err != nil {
 		http.Error(w, "Invalid JSON body", http.StatusBadRequest)
-		log.Println(err)
+		log.Println("create-campaign.go: ", err)
 		return
 	}
 
@@ -51,6 +51,4 @@ func (h *CreateCampaignHandler) ServeHTTP(w http.ResponseWriter, r *http.Request
 	}()
 
 	h.Repo.CreateCampaign(context.Background(), campaignDO)
-
-	log.Printf("Recieved payload on POST /api/create-campaign: \n%s", campaign)
 }

@@ -39,6 +39,4 @@ func (h *AddUserCampaignHandler) ServeHTTP(w http.ResponseWriter, r *http.Reques
 			log.Fatal("add-user-campaign. BAD CLOSE: Error closing request body: ", err)
 		}
 	}()
-
-	log.Printf("Recieved payload on POST /api/create-campaign: \n%s", req)
 }

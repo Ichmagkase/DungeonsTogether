@@ -17,14 +17,16 @@ type AddUserHandler struct {
 func (h *AddUserHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	var user domain.User
 
-	if u, ok := middleware.GetUIDKey(r.Context()); ok {
-		log.Println(u)
-		user.UserID = u
-		h.Repo.CreateUser(context.Background(), user)
-	} else {
+	userID, ok := middleware.GetUIDKey(r.Context())
+	if !ok {
 		log.Println("add-user.go: Error strict casting uid to string")
 	}
+	displayName, ok := middleware.GetDisplayName(r.Context())
+	if !ok {
+		log.Println("add-user.go: Error getting displayName")
+	}
 
-	// add user to the database via user-id here
-	log.Printf("Recieved payload on POST /api/add-user: \n%s", user)
+	user.UserID = userID
+	user.DisplayName = displayName
+	h.Repo.CreateUser(context.Background(), user)
 }

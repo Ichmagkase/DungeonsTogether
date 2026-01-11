@@ -1,8 +1,8 @@
 import z from "zod"
 
 export const createCampaignSchema = z.object({
-  campaignName: z.string(),
-  campaignDescription: z.string(),
+  campaignName: z.string().min(1, "Must supply a campaign name").max(50, "Campaign name must not be longer than 50 characters"),
+  campaignDescription: z.string().min(1, "Must supply a campaign description").max(500, "Campaign description must be no longer than 500 characters"),
 })
 
 export const CREATE_CAMPAIGN_FORM_CONFIG = {
@@ -28,7 +28,7 @@ export const CREATE_CAMPAIGN_FORM_CONFIG = {
 }
 
 export const joinCampaignWithCodeSchema = z.object({
-  code: z.string(),
+  code: z.string().min(6, "Expected 6 characters").max(6, "Expected 6 characters"),
 })
 
 export const JOIN_CAMPAIGN_WITH_CODE_CONFIG = {
@@ -42,7 +42,8 @@ export const JOIN_CAMPAIGN_WITH_CODE_CONFIG = {
       variant: "fantasy",
       placeholder: "ABC123"
     }
-  ]
+  ],
+  submitText: "Join campaign"
 }
 
 export const STAT_SPREAD_SCHEMA_CONFIG = {

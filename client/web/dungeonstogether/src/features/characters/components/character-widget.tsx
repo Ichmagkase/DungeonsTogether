@@ -5,11 +5,6 @@ import { getCharacters, type characterPreview } from "@/services/server/characte
 import { useParams } from "react-router-dom";
 import { Plus, ChevronLeft, ChevronRight } from 'lucide-react';
 
-interface character {
-  characterName: string
-  characterDescription: string
-}
-
 export default function CharacterWidget({ campaignID }: { campaignID: string }) {
   const user = useRequiredUser();
   const [error, setError] = useState('');
@@ -30,7 +25,6 @@ export default function CharacterWidget({ campaignID }: { campaignID: string }) 
       setAddingCharacter(false);
       const token = await user.getIdToken();
       setCharacters(await getCharacters(token, campaignID));
-      console.log("characters: ", await getCharacters(token, campaignID))
     } catch (e) {
       console.error("error getting characters: ", e);
       setError("Error getting characters");

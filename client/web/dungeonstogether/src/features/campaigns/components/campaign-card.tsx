@@ -4,12 +4,12 @@ import { Link } from "react-router-dom";
 export default function CampaignCard(campaignCardProps: CampaignCardProps) {
   const campaignid = campaignCardProps.campaignID
   return (
-    <div className="border p-6 flex space-x-5 bg-(--theme-background2) border-white min-w-[70vw]">
-      <div>
+    <div className="border p-6 flex space-x-5 bg-(--theme-background2) border-white w-full">
+      <div className="flex-1 min-w-0">
         <h1>
           {campaignCardProps.campaignName}
         </h1>
-        <p>
+        <p className="wrap-break-word">
           {campaignCardProps.campaignDescription}
         </p>
         <div className="flex space-x-7 min-h-[10vh] items-center">
@@ -24,9 +24,6 @@ export default function CampaignCard(campaignCardProps: CampaignCardProps) {
           </p>
         </div>
       </div>
-      <div>
-        Image goes here
-      </div>
-    </div>
+    </div >
   )
 }

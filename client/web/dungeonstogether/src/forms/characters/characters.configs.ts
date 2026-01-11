@@ -1,7 +1,7 @@
 import z from "zod"
 
 const createCharacterSchema = z.object({
-  characterName: z.string().min(1, "Must supply a character Name"),
+  characterName: z.string().min(1, "Must supply a character Name").max(20, "Character name must be no longer than 20 characters"),
   isNPC: z.boolean(),
   isBeast: z.boolean(),
   isPrivate: z.boolean(),

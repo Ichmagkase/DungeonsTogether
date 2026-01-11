@@ -9,13 +9,24 @@ import (
 	"firebase.google.com/go/v4/auth"
 )
 
-type uidkey string
+type (
+	uidkey         string
+	displaynamekey string
+)
 
-const uidKey uidkey = "uid"
+const (
+	uidKey         uidkey         = "uid"
+	displayNameKey displaynamekey = "displayname"
+)
 
 func GetUIDKey(ctx context.Context) (string, bool) {
 	uid, ok := ctx.Value(uidKey).(string)
 	return uid, ok
+}
+
+func GetDisplayName(ctx context.Context) (string, bool) {
+	displayName, ok := ctx.Value(displayNameKey).(string)
+	return displayName, ok
 }
 
 func AuthMiddleware(client *auth.Client, next http.Handler) http.Handler {
@@ -38,9 +49,9 @@ func AuthMiddleware(client *auth.Client, next http.Handler) http.Handler {
 		}
 
 		ctx := context.WithValue(r.Context(), uidKey, token.UID)
+		ctx = context.WithValue(ctx, displayNameKey, token.Claims["name"])
 		r = r.WithContext(ctx)
 
-		log.Println("Authentication Passed")
 		next.ServeHTTP(w, r)
 	})
 }

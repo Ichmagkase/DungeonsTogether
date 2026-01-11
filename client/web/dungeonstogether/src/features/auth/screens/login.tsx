@@ -56,34 +56,30 @@ export default function Login() {
   }
 
   return (
-    <div>
-      {!error && (
-        <div>
-          <FormFactory
-            config={LOGIN_FORM_CONFIG}
-            onSubmit={onSubmit}
-          />
-          <br />
-          <div className="flex justify-center gap-5">
-            <Link to="/auth/signup" className="text-white underline">Sign up</Link>
-            <Link to="/auth/forgot-password" className="text-white underline">Forgot Password</Link>
-          </div>
-          <div className="flex justify-center" >
-            <button
-              type="button"
-              onClick={onGoogleSignIn}
-              className="border-(--theme-hl3) border-2 rounded-3xl mt-5 outline bg-(--theme-hl2) p-2 cursor-pointer"
-            >
-              {/* {isSigningIn ? 'Signing in ...' : "Sign in with Google"} */}
-
-              <FcGoogle size={30} />
-            </button >
-
-
-          </div>
+    <div className="text-white space-y-6">
+      <div className="text-center">
+        <h1>Login</h1>
+      </div>
+      <div>
+        <FormFactory
+          config={LOGIN_FORM_CONFIG}
+          onSubmit={onSubmit}
+        />
+        <br />
+        <div className="flex justify-center gap-5">
+          <Link to="/auth/signup" className="text-white underline">Sign up</Link>
+          <Link to="/auth/forgot-password" className="text-white underline">Forgot Password</Link>
         </div>
-      )
-      }
+        <div className="flex justify-center" >
+          <button
+            type="button"
+            onClick={onGoogleSignIn}
+            className="border-(--theme-hl3) border-2 rounded-3xl mt-5 outline bg-(--theme-hl2) p-2 cursor-pointer"
+          >
+            <FcGoogle size={30} />
+          </button >
+        </div>
+      </div>
       {error && (
         <span className='text-red-600 font-bold'>{error}</span>
       )}

@@ -19,12 +19,11 @@ func NewUserRepo(db *pgxpool.Pool) *UserRepo {
 func (r *UserRepo) CreateUser(ctx context.Context, u domain.User) error {
 	log.Printf("Creating user")
 	q := `
-		INSERT INTO users (user_id) VALUES ($1);
+		INSERT INTO users (user_id, display_name) VALUES ($1, $2);
 	`
-	tag, err := r.DB.Exec(ctx, q, u.UserID)
+	tag, err := r.DB.Exec(ctx, q, u.UserID, u.DisplayName)
 	if err != nil {
-		log.Println("user-repo.go: Bad DB Exec")
-		log.Println(err)
+		log.Println("user-repo.go: Bad DB Exec", err)
 		return err
 	}
 	rows := tag.String()

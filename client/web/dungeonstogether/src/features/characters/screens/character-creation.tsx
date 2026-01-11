@@ -8,7 +8,6 @@ export default function CharacterCreation({ campaignID, loadCharacters }: { camp
 
   const onSubmit = async (data: any) => {
     try {
-      console.log(data);
       const token = await user.getIdToken();
       await createCharacter(token, campaignID, data);
       loadCharacters();

@@ -12,7 +12,7 @@ const CampaignCodeSchema = z.object({
 export type CampaignCodeProps = z.infer<typeof CampaignCodeSchema>;
 
 export async function createAndGetInvite(token: string, campaignID: string): Promise<CampaignCodeProps> {
-  const url = apiPrefix + "/api/v1/campaigns/{campaignID}/invites";
+  const url = apiPrefix + `/api/v1/campaigns/${campaignID}/invites`;
   return await fetch(url, {
     method: 'POST',
     body: JSON.stringify({

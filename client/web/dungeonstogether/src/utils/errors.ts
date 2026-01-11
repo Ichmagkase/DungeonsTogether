@@ -18,6 +18,8 @@ export function errorHandler(e: any): string {
       return "Passwords do not match";
     case "auth/cancelled-popup-request":
       return "Login popup cancelled. Refresh page and try again."
+    case "auth/unauthorized-domain":
+      return "Error signing in with service. Refresh the page and try again or try again later"
     default:
       return `Unknown error code ${e.code}. Please open a Github issue or report it to administrator`;
   }

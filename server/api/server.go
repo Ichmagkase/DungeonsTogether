@@ -63,7 +63,7 @@ func (s *Server) NewRouteHandler() http.Handler {
 
 	// Users
 	// Create User
-	mux.Handle("POST /api/v1/user", &endpoints.AddUserHandler{
+	mux.Handle("POST /api/v1/users", &endpoints.AddUserHandler{
 		Repo: s.UserRepo,
 	})
 
@@ -79,7 +79,6 @@ func (s *Server) NewRouteHandler() http.Handler {
 
 	// Players
 	// TODO: Refactor add player endpoints into one endpoint
-
 	// Add Player
 	mux.Handle("POST /api/v1/campaigns/{campaignID}/players", &endpoints.AddUserCampaignHandler{
 		Repo: s.CampaignRepo,
@@ -88,9 +87,12 @@ func (s *Server) NewRouteHandler() http.Handler {
 	mux.Handle("POST /api/join-campaign-with-code", &endpoints.JoinCampaignWithCodeHandler{
 		Repo: s.CampaignRepo,
 	})
-
+	// Get Players w/ CampaignID
+	mux.Handle("GET /api/v1/campaigns/{campaignID}/players", &endpoints.GetPlayersByCampaign{
+		Repo: s.CampaignRepo,
+	})
 	// Delete Player
-	mux.Handle("POST /api/v1/leave-campaign", &endpoints.LeaveCampaignHandler{
+	mux.Handle("DELETE /api/v1/campaigns/{campaignID}/players", &endpoints.LeaveCampaignHandler{
 		Repo: s.CampaignRepo,
 	})
 
@@ -106,7 +108,7 @@ func (s *Server) NewRouteHandler() http.Handler {
 
 	// Charactes
 	// Create Character
-	mux.Handle("POST /api/v1/campaigns/{campaignID}/character-creation", &endpoints.CreateCharacterHandler{
+	mux.Handle("POST /api/v1/campaigns/{campaignID}/characters", &endpoints.CreateCharacterHandler{
 		Repo: s.CharacterRepo,
 	})
 	// Get Characters
@@ -115,54 +117,9 @@ func (s *Server) NewRouteHandler() http.Handler {
 	})
 
 	// Invites
-	mux.Handle("POST /api/vi/campaigns/{campaignID}/invites", &endpoints.CreateCampaignInviteCodeHandler{
+	mux.Handle("POST /api/v1/campaigns/{campaignID}/invites", &endpoints.CreateCampaignInviteCodeHandler{
 		Repo: s.CampaignRepo,
 	})
 
 	return handler
 }
-
-// func (s *Server) NewRouteHandler() http.Handler {
-// 	client, err := s.GetAuthClient()
-// 	if err != nil {
-// 		log.Fatal("server.go: Error initializing auth client", err)
-// 	}
-//
-// 	mux := http.NewServeMux()
-// 	handler := m.CorsMiddleware(m.AuthMiddleware(client, mux))
-// 	mux.Handle("POST /api/add-user", &endpoints.AddUserHandler{
-// 		Repo: s.UserRepo,
-// 	})
-// 	mux.Handle("POST /api/add-user-campaign", &endpoints.AddUserCampaignHandler{
-// 		Repo: s.CampaignRepo,
-// 	})
-// 	mux.Handle("POST /api/create-campaign", &endpoints.CreateCampaignHandler{
-// 		Repo: s.CampaignRepo,
-// 	})
-// 	mux.Handle("GET /api/get-campaigns", &endpoints.GetCampaignHandler{
-// 		Repo: s.CampaignRepo,
-// 	})
-// 	mux.Handle("POST /api/create-campaign-invite-code", &endpoints.CreateCampaignInviteCodeHandler{
-// 		Repo: s.CampaignRepo,
-// 	})
-// 	mux.Handle("POST /api/join-campaign-with-code", &endpoints.JoinCampaignWithCodeHandler{
-// 		Repo: s.CampaignRepo,
-// 	})
-// 	mux.Handle("POST /api/leave-campaign", &endpoints.LeaveCampaignHandler{
-// 		Repo: s.CampaignRepo,
-// 	})
-// 	mux.Handle("GET /api/campaigns/{campaignID}/schema", &endpoints.GetStatSpreadSchemaHandler{
-// 		Repo: s.CampaignRepo,
-// 	})
-// 	mux.Handle("POST /api/campaigns/{campaignID}/schema", &endpoints.UpdateStatSpreadSchemaHandler{
-// 		Repo: s.CampaignRepo,
-// 	})
-// 	mux.Handle("POST /api/campaigns/{campaignID}/character-creation", &endpoints.CreateCharacterHandler{
-// 		Repo: s.CharacterRepo,
-// 	})
-// 	mux.Handle("GET /api/campaigns/{campaignID}/characters", &endpoints.GetCharacterHandler{
-// 		Repo: s.CharacterRepo,
-// 	})
-//
-// 	return handler
-// }
