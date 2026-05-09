@@ -104,14 +104,10 @@ psql -h localhost -p 5432 -U postgres -f setup.sql
 
 ```bash
 source dev/env.sh
-# Sets DATABASE_URL=postgres://postgres:password@localhost:5432/postgres
-# Sets SERVER_URL=http://localhost:8080
-```
-
-You also need `SERVER_PORT`:
-
-```bash
-export SERVER_PORT=:8080
+# Sets GOOGLE_CLOUD_PROJECT="dungeonstogether"
+# Sets FIREBASE_AUTH_EMULATOR_HOST="127.0.0.1:9099"
+# Sets SERVER_PORT=":8080"
+# Sets DATABASE_URL="postgres://postgres:password@localhost:5432"
 ```
 
 ### 4. Start the Go server
