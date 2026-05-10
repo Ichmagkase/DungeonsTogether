@@ -96,8 +96,7 @@ docker run -e POSTGRES_PASSWORD=password -p 5432:5432 postgres:latest
 ### 2. Set up the database schema
 
 ```bash
-cd dev
-psql -h localhost -p 5432 -U postgres -f setup.sql
+psql -h localhost -p 5432 -U postgres -f dev/setup.sql
 ```
 
 ### 3. Set environment variables
